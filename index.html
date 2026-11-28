@@ -41,7 +41,7 @@
   .tab:hover{background:var(--card2);color:var(--fg)}
   .tab.active{background:var(--card2);color:var(--fg);border-color:var(--line)}
   .right{display:flex;align-items:center;gap:12px;white-space:nowrap;margin-left:auto}
-  .ext{font-size:12px;color:var(--muted);text-decoration:none;padding:8px 12px;border:1px solid var(--line);
+  .ext{font-size:12px;color:var(--muted);text-decoration:none;padding:8px 12px;display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);
     border-radius:var(--radius-sm);background:var(--card);transition:border-color var(--dur) var(--ease),color var(--dur) var(--ease)}
   .ext:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
   main{padding:34px 26px;max-width:960px;margin:0 auto}
@@ -82,6 +82,7 @@
     padding:13px 15px;color:var(--muted);font-size:12px;margin-top:20px;box-shadow:var(--shadow)}
   .note b{color:var(--fg)}
   .note a{color:var(--accent)}
+  .note a.inline-link{display:inline-block;padding:8px 2px;min-height:44px;line-height:28px}
 
 
   /* ---------- 手动探测 ---------- */
@@ -181,7 +182,7 @@
     header{gap:10px;padding:0 12px;min-height:56px}
     .brand{font-size:15px}
     .right{margin-left:0}
-    .ext{font-size:12px;padding:7px 9px}
+    .ext{font-size:12px;padding:7px 9px;min-height:44px}
     main{padding:24px 14px}
     .subline{align-items:flex-start}
     .grid{grid-template-columns:1fr;gap:12px}
@@ -281,14 +282,14 @@
         由服务端核验，<b>页面上不放任何密钥</b>（本页是公开的，放了等于泄露）。<br>
         <b>写在哪：</b>手动记录存 <code>data/manual/</code>，不动定时任务的 <code>latest.json</code>，
         也不改 <code>history.json</code>——三份数据各写各的，谁也不覆盖谁。
-        <a href="monitor.html" target="_blank">监测日志</a>会把手动记录和定时快照并排显示（带「手动」徽标）。<br>
+        <a class="inline-link" href="monitor.html" target="_blank">监测日志</a>会把手动记录和定时快照并排显示（带「手动」徽标）。<br>
         <b>后端连不上时：</b>用右边的「改用 GitHub 手动提交」兜底，或点「复制结果」自己粘。
       </div>
     </div>
   </section>
-  <div class="note"><b>说明：</b>本页是纯导航入口，点击工具直接跳转到原站点（新标签页），不做嵌入。各工具彼此独立，某个不可达不影响其他；上方「监测快照」显示的是<b>最新一次</b>探测结果（青龙定时 + 页面手动写入，取时间最近的那次），按真实 HTTP 状态判定（404/503 计为不可达）。完整历史见<a href="monitor.html" target="_blank">监测服务日志</a>。</div>
+  <div class="note"><b>说明：</b>本页是纯导航入口，点击工具直接跳转到原站点（新标签页），不做嵌入。各工具彼此独立，某个不可达不影响其他；上方「监测快照」显示的是<b>最新一次</b>探测结果（青龙定时 + 页面手动写入，取时间最近的那次），按真实 HTTP 状态判定（404/503 计为不可达）。完整历史见<a class="inline-link" href="monitor.html" target="_blank">监测服务日志</a>。</div>
 </main>
-<footer class="site-footer"><span data-build>v1.12 · 2026-11-27 11:50</span></footer>
+<footer class="site-footer"><span data-build>v1.13 · 2026-11-29 02:25</span></footer>
 <script>
 (function(){
   // v1.12：删除「实时 N/N 入口可达」——那组 fetch 只是在本页打开时把五个 Pages 入口
