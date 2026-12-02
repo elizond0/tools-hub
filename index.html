@@ -41,7 +41,7 @@
   .tab:hover{background:var(--card2);color:var(--fg)}
   .tab.active{background:var(--card2);color:var(--fg);border-color:var(--line)}
   .right{display:flex;align-items:center;gap:12px;white-space:nowrap;margin-left:auto}
-  .ext{font-size:12px;color:var(--muted);text-decoration:none;padding:8px 12px;display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);
+  .ext{font-size:12px;color:var(--muted);text-decoration:none;padding:8px 12px;border:1px solid var(--line);
     border-radius:var(--radius-sm);background:var(--card);transition:border-color var(--dur) var(--ease),color var(--dur) var(--ease)}
   .ext:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
   main{padding:34px 26px;max-width:960px;margin:0 auto}
@@ -82,7 +82,6 @@
     padding:13px 15px;color:var(--muted);font-size:12px;margin-top:20px;box-shadow:var(--shadow)}
   .note b{color:var(--fg)}
   .note a{color:var(--accent)}
-  .note a.inline-link{display:inline-block;padding:8px 2px;min-height:44px;line-height:28px}
 
 
   /* ---------- 手动探测 ---------- */
@@ -182,7 +181,7 @@
     header{gap:10px;padding:0 12px;min-height:56px}
     .brand{font-size:15px}
     .right{margin-left:0}
-    .ext{font-size:12px;padding:7px 9px;min-height:44px}
+    .ext{font-size:12px;padding:7px 9px}
     main{padding:24px 14px}
     .subline{align-items:flex-start}
     .grid{grid-template-columns:1fr;gap:12px}
@@ -252,7 +251,7 @@
   <section class="probe" id="probe" aria-labelledby="probeTitle">
     <div class="probe-head">
       <h2 id="probeTitle">手动探测</h2>
-      <span class="ph-sub" id="probeSub">按下按钮，立刻把 11 项从头测一遍（与定时任务同口径），结果可写入监测日志。</span>
+      <span class="ph-sub" id="probeSub">按下按钮，立刻把 13 项从头测一遍（与定时任务同口径，含真取图），结果可写入监测日志。</span>
       <button type="button" class="btn" id="probeGo">立即探测</button>
     </div>
     <div class="probe-body">
@@ -282,18 +281,18 @@
         由服务端核验，<b>页面上不放任何密钥</b>（本页是公开的，放了等于泄露）。<br>
         <b>写在哪：</b>手动记录存 <code>data/manual/</code>，不动定时任务的 <code>latest.json</code>，
         也不改 <code>history.json</code>——三份数据各写各的，谁也不覆盖谁。
-        <a class="inline-link" href="monitor.html" target="_blank">监测日志</a>会把手动记录和定时快照并排显示（带「手动」徽标）。<br>
+        <a href="monitor.html" target="_blank">监测日志</a>会把手动记录和定时快照并排显示（带「手动」徽标）。<br>
         <b>后端连不上时：</b>用右边的「改用 GitHub 手动提交」兜底，或点「复制结果」自己粘。
       </div>
     </div>
   </section>
-  <div class="note"><b>说明：</b>本页是纯导航入口，点击工具直接跳转到原站点（新标签页），不做嵌入。各工具彼此独立，某个不可达不影响其他；上方「监测快照」显示的是<b>最新一次</b>探测结果（青龙定时 + 页面手动写入，取时间最近的那次），按真实 HTTP 状态判定（404/503 计为不可达）。完整历史见<a class="inline-link" href="monitor.html" target="_blank">监测服务日志</a>。</div>
+  <div class="note"><b>说明：</b>本页是纯导航入口，点击工具直接跳转到原站点（新标签页），不做嵌入。各工具彼此独立，某个不可达不影响其他；上方「监测快照」显示的是<b>最新一次</b>探测结果（青龙定时 + 页面手动写入，取时间最近的那次），按真实 HTTP 状态判定（404/503 计为不可达）。完整历史见<a href="monitor.html" target="_blank">监测服务日志</a>。</div>
 </main>
-<footer class="site-footer"><span data-build>v1.13 · 2026-11-29 02:25</span></footer>
+<footer class="site-footer"><span data-build>v1.12 · 2026-11-27 11:50</span></footer>
 <script>
 (function(){
   // v1.12：删除「实时 N/N 入口可达」——那组 fetch 只是在本页打开时把五个 Pages 入口
-  // 各请求一次，和监测口径（定时 11 项 / 手动 11 项）不是一回事，既容易误导又多耗流量。
+  // 各请求一次，和监测口径（定时 13 项 / 手动 13 项）不是一回事，既容易误导又多耗流量。
   // 入口可达性统一看下方「监测快照」，取数据最新的一次（定时或手动）。
 
   var snapDate=document.getElementById('snapDate'), snapBody=document.getElementById('snapBody');
@@ -392,12 +391,14 @@
       .catch(function(e){ clearTimeout(t); throw e; });
   }
 
-  // ---- 11 项探测，顺序与青龙脚本一致 ----
+  // ---- 13 项探测，顺序与青龙脚本一致 ----
   var STEPS = [
     {name:'相册展示-地址文件(base/nas.json)', run:function(a){ return probeAddr('相册展示', a); }},
     {name:'PDF工具-地址文件(base/nas.json)', run:function(a){ return probeAddr('PDF工具', a); }},
     {name:'相册展示-隧道 /api/health', run:function(a){ return probeHealth(a); }},
     {name:'相册展示-隧道 index.json 缓存头', run:function(a){ return probeCache(a); }},
+    {name:'相册展示-媒体清单与门禁', run:function(a){ return probeMediaList(a); }},
+    {name:'相册展示-带票取图(缩略图/源图/封面)', pre:function(a){ return needMedia(a, '取图'); }, run:function(a){ return probeMediaFetch(a); }},
     {name:'PDF工具-隧道门禁(无key)', run:function(a){ return probeGate(a); }},
     {name:'PDF工具-隧道预检(OPTIONS)', run:function(a){ return probeOptions(a); }},
     {name:'相册展示-前端', run:function(a){ return probePage(a, PAGES['相册展示-前端']); }},
@@ -481,6 +482,103 @@
     }).catch(function(){ return {ok:false, detail:'无响应或超时'}; });
   }
 
+  /* ---- 相册媒体层两项（2026-12-02 新增）：真去 GET /img/*、/video/* 拿字节 ----
+     为什么要它：原来 11 项全是端点级状态码检查，/api/health 和 /index.json 都在
+     Caddy 门禁**外**，没有一项取过图——媒体层挂了照样满分。
+     做法与青龙脚本 probe_album_media 同口径：GET /media-check 拿路径清单 + 一次性体检票，
+     用票取 1 缩略图 + 2 源图 + 1 封面（判 200 + image/* + ≥512B），再反验无票取图必须 401。
+     刻意**不走任何代理**：套代理就等于没验到真实公网链路。
+
+     浏览器侧的两个已知偏差（写在这，别当 bug 修）：
+     1) 门禁 401 不带 Access-Control-Allow-Origin，cors fetch 读不到状态码只会抛错，
+        所以「无票必须 401」在页面上只能证明「被拒了」——拿不到图片 = 被拒，算通过；
+        命令行版 manual_probe.py 与青龙版仍按 st === 401 严格判。
+     2) 逐字节体积用 Range: bytes=0-1023 只读前 1KB，够验「真是张图」又不把整本相册拉下来；
+        隧道若不支持 Range 会回 200 + 完整图，同样能算体积。 */
+  function probeMediaList(ctx){
+    var miss = needAddr('相册展示', ctx); if(miss) return Promise.resolve(miss);
+    var b = ctx.addr['相册展示'];
+    return fetchT(b + '/media-check').then(function(r){
+      var ct = r.headers.get('content-type') || '';
+      if(r.status !== 200 || ct.toLowerCase().indexOf('json') === -1)
+        return {ok:false, detail:'HTTP ' + r.status + ' content-type=' + (ct || '-') + '（期望 JSON）'};
+      return r.json().then(function(d){
+        var checks = d.checks || [], ticket = String(d.ticket || '');
+        ctx.media = {base:b, checks:checks, ticket:ticket};
+        var ok = !!d.ok && checks.length > 0 && !!ticket;
+        var det = '清单 ' + checks.length + ' 项；' + (d.gate_detail || '门禁未说明') +
+                  '；' + (d.self_detail || '自检未说明') + (ticket ? '' : '；没有拿到体检票');
+        return {ok:ok, detail:det};
+      }).catch(function(){ return {ok:false, detail:'清单不是合法 JSON'}; });
+    }).catch(function(){ return {ok:false, detail:'无响应或超时'}; });
+  }
+
+  function needMedia(ctx, what){
+    if(ctx.media && ctx.media.ticket && ctx.media.checks && ctx.media.checks.length)
+      return null;
+    return {ok:false, detail:'清单拿不到或没有体检票，无法' + what};
+  }
+
+  function pickBy(checks, kind, n){
+    var out = [];
+    for(var i = 0; i < checks.length && out.length < n; i++)
+      if(checks[i].kind === kind) out.push(checks[i]);
+    return out;
+  }
+
+  function fetchOne(base, path, ticket){
+    var u = base + '/' + path + '?k=' + encodeURIComponent(ticket);
+    return fetchT(u, {headers:{'Range':'bytes=0-1023'}}).then(function(r){
+      var ct = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      return r.arrayBuffer().then(function(buf){
+        return {st:r.status, ct:ct, n:buf.byteLength};
+      });
+    }).catch(function(){ return {st:0, ct:'', n:0}; });
+  }
+
+  function probeMediaFetch(ctx){
+    var miss = needMedia(ctx, '取图'); if(miss) return Promise.resolve(miss);
+    var m = ctx.media, base = m.base, ticket = m.ticket;
+    var want = pickBy(m.checks, 'thumb', 1)
+      .concat(pickBy(m.checks, 'photo', 2))
+      .concat(pickBy(m.checks, 'poster', 1));
+    if(!want.length) return Promise.resolve({ok:false, detail:'清单里没有任何可取的媒体'});
+
+    var parts = [], ok = true, i = 0;
+    function step(){
+      if(i >= want.length) return after();
+      var c = want[i++];
+      var p = String(c.path || '');
+      return fetchOne(base, p, ticket).then(function(x){
+        /* 200 或 206 都算成功：请求带了 Range，支持分块的服务器正常回 206 Partial Content。
+           2026-12-02 离线演练抓到的：只判 200 会把合格的图判成失败。 */
+        var good = (x.st === 200 || x.st === 206) && x.ct.indexOf('image/') === 0 && x.n >= 512;
+        parts.push(shortName(p) + ' ' + (x.st || 'ERR') + ' ' + (x.ct || '无类型') + ' ' + x.n + 'B');
+        ok = ok && good;
+        return step();
+      });
+    }
+    function after(){
+      var p0 = String(want[0].path || '');
+      var u = base + '/' + p0;
+      return fetchT(u).then(function(r){
+        if(r.type === 'opaque'){
+          parts.push('无票 opaque（被拒）'); return {ok:ok, detail:parts.join('；')};
+        }
+        parts.push('无票 ' + r.status);
+        ok = ok && r.status === 401;
+        return {ok:ok, detail:parts.join('；')};
+      }).catch(function(){
+        /* 读不到响应 = 被 gates 拒了（401 无 CORS 头），按通过计，理由见上 */
+        parts.push('无票 被拒(无 CORS 头)');
+        return {ok:ok, detail:parts.join('；')};
+      });
+    }
+    return step();
+  }
+
+  function shortName(p){ var a = String(p).split('/'); return a[a.length-1]; }
+
   function pad(n){ return (n<10?'0':'') + n; }
   function stamp(){
     var d = new Date();
@@ -535,7 +633,7 @@
         el.classList.add(r.ok ? 'ok' : 'bad');
         el.querySelector('.dt').textContent = r.detail;
         i++;
-        // 留 120ms 让人看清状态色再进下一条，整体 11 条约 3~5 秒
+        // 留 120ms 让人看清状态色再进下一条，整体 13 条约 4~7 秒（媒体两项要多取几张图）
         setTimeout(next, 120);
       });
     }
