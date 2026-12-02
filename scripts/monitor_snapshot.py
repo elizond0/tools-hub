@@ -3,7 +3,7 @@
 """
 工具入口站 · 监测快照自动刷新（青龙版，每 8 小时）
 =====================================================================
-公网只读探测 10 项 + 签到 NAS 端核对 1 项 → 生成 latest.json → PUT 到 GitHub。
+公网只读探测 13 项（含相册带票取图 2 项）+ 签到 NAS 端核对 1 项 → 生成 latest.json → PUT 到 GitHub。
 
 设计原则（对齐云端 monitor.py 与《nas工具部署指引》§11）：
   1. 只读探测，不登录 NAS、不改服务、不碰隧道配置。
@@ -16,12 +16,13 @@
 环境变量（青龙「环境变量」里配置，脚本本身不含任何密钥）：
   GH_PAT_TOOLSHUB  GitHub PAT（需对 elizond0/tools-hub 有 push 权限）
 
-分母口径：固定 10 项 = 地址文件 2 + 端点 8；签到 NAS 端当天执行则另记 1 项（说明列），
+分母口径：固定 13 项 = 地址文件 2 + 端点 8 + 相册媒体 2 + 相册取图 1（2026-12-02 起，
+原为 11 项）；签到 NAS 端当天执行则另记 1 项（说明列），
 不进 results 数组（保持入口站兼容），只在 stdout 日志体现。验证码工具永不纳入。
 
 退出码：0 正常 / 1 探测到异常 / 2 脚本自身异常（含缺密钥、写 GitHub 失败）
 """
-import sys, json, os, base64, datetime, urllib.request, urllib.error, ssl
+import sys, json, os, base64, datetime, urllib.request, urllib.error, urllib.parse, ssl
 
 CTX = ssl.create_default_context()
 TIMEOUT = 20
@@ -77,6 +78,84 @@ def get_addr_file(tool):
     raise RuntimeError('地址文件读取失败 ' + '/'.join(errs))
 
 
+def probe_album_media(base):
+    """相册媒体层：真取图。返回两条结果（清单+门禁、带票取图）。
+
+    2026-12-02 新增。为什么要它：原来 11 项全是端点级状态码检查，`/api/health`、
+    `/index.json` 都在 Caddy 门禁**外**，没有一项 GET 过 `/img/*`——媒体层挂了照样满分。
+    实测抓到的例子：监测还在报早已失效的旧隧道域名，那一项也是 ✓。
+
+    做法：`GET /media-check` 拿「几张真实媒体的路径 + 一张一次性体检票」，
+    然后用这张票真的去取一张缩略图、一张源图，校验 200 + `image/*` + 体积；
+    再验证「无票取图被 401 挡住」。票由服务端签发（kind=probe，10 分钟、3 次），
+    监测这边不需要手机动态码，也不需要任何写权限。
+    """
+    name_a = '相册展示-媒体清单与门禁'
+    name_b = '相册展示-带票取图(缩略图/源图/封面)'
+    if not base:
+        return [{'item': name_a, 'ok': False, 'detail': '地址文件失败，无法探测'},
+                {'item': name_b, 'ok': False, 'detail': '地址文件失败，无法探测'}]
+    try:
+        st, b, hd = http(base + '/media-check', timeout=TIMEOUT)
+    except Exception as e:
+        msg = '取清单失败 %s: %s' % (type(e).__name__, str(e)[:60])
+        return [{'item': name_a, 'ok': False, 'detail': msg},
+                {'item': name_b, 'ok': False, 'detail': '清单拿不到，未取图'}]
+    ctype = {k.lower(): v for k, v in hd.items()}.get('content-type', '')
+    if st != 200 or 'json' not in ctype.lower():
+        return [{'item': name_a, 'ok': False, 'detail': 'HTTP %d content-type=%s（期望 JSON）' % (st, ctype)},
+                {'item': name_b, 'ok': False, 'detail': '清单拿不到，未取图'}]
+    try:
+        man = json.loads(b.decode('utf-8', 'ignore'))
+    except Exception as e:
+        return [{'item': name_a, 'ok': False, 'detail': '清单不是合法 JSON：%s' % e},
+                {'item': name_b, 'ok': False, 'detail': '清单解析失败，未取图'}]
+
+    checks = man.get('checks') or []
+    ticket = str(man.get('ticket') or '')
+    ok_a = bool(man.get('ok')) and bool(checks) and bool(ticket)
+    det_a = '清单 %d 项；%s；%s' % (
+        len(checks), man.get('gate_detail') or '门禁未说明', man.get('self_detail') or '自检未说明')
+    if not ticket:
+        det_a += '；没有拿到体检票'
+
+    # 逐张验：缩略图 + 源图（最多 2 张）+ 视频封面
+    ok_b, parts = True, []
+    if not ticket:
+        ok_b, parts = False, ['无体检票，无法取图']
+    else:
+        want = [c for c in checks if c.get('kind') == 'thumb'][:1]
+        want += [c for c in checks if c.get('kind') == 'photo'][:2]
+        want += [c for c in checks if c.get('kind') == 'poster'][:1]
+        for c in want:
+            p = str(c.get('path') or '')
+            u = base + '/' + p + '?k=' + urllib.parse.quote(ticket, safe='')
+            try:
+                st2, b2, hd2 = http(u, timeout=TIMEOUT)
+                ct2 = {k.lower(): v for k, v in hd2.items()}.get('content-type', '')
+                ct2 = ct2.split(';')[0].strip().lower()
+                good = st2 == 200 and ct2.startswith('image/') and len(b2) >= 512
+                parts.append('%s %s %s %dB' % (p.split('/')[-1], st2, ct2 or '无类型', len(b2)))
+                ok_b = ok_b and good
+            except Exception as e:
+                ok_b = False
+                parts.append('%s 异常 %s' % (p.split('/')[-1], type(e).__name__))
+        # 无票必须 401（门禁失效就等于照片在公网裸奔）
+        if want:
+            p0 = str(want[0].get('path') or '')
+            try:
+                st3, b3, hd3 = http(base + '/' + p0, timeout=TIMEOUT)
+                parts.append('无票 %s' % st3)
+                ok_b = ok_b and st3 == 401
+            except Exception as e:
+                ok_b = False
+                parts.append('无票探测异常 %s' % type(e).__name__)
+        if not want:
+            ok_b, parts = False, ['清单里没有任何可取的媒体']
+    return [{'item': name_a, 'ok': ok_a, 'detail': det_a},
+            {'item': name_b, 'ok': ok_b, 'detail': '；'.join(parts)}]
+
+
 def run():
     results = []
     addr_map = {}
@@ -113,6 +192,9 @@ def run():
     else:
         for name in ('相册展示-隧道 /api/health', '相册展示-隧道 index.json 缓存头'):
             results.append({'item': name, 'ok': False, 'detail': '地址文件失败，无法探测'})
+
+    # ---- 相册媒体层 2 项（2026-12-02 新增，真取图）----
+    results += probe_album_media(base)
 
     # PDF 门禁 403 + OPTIONS 204
     url = addr_map.get('PDF工具')
