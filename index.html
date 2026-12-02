@@ -485,7 +485,7 @@
   /* ---- 相册媒体层两项（2026-12-02 新增）：真去 GET /img/*、/video/* 拿字节 ----
      为什么要它：原来 11 项全是端点级状态码检查，/api/health 和 /index.json 都在
      Caddy 门禁**外**，没有一项取过图——媒体层挂了照样满分。
-     做法与青龙脚本 probe_album_media 同口径：GET /media-check 拿路径清单 + 一次性体检票，
+     做法与青龙脚本 probe_album_media 同口径：GET /api/media-check 拿路径清单 + 一次性体检票，
      用票取 1 缩略图 + 2 源图 + 1 封面（判 200 + image/* + ≥512B），再反验无票取图必须 401。
      刻意**不走任何代理**：套代理就等于没验到真实公网链路。
 
@@ -498,7 +498,7 @@
   function probeMediaList(ctx){
     var miss = needAddr('相册展示', ctx); if(miss) return Promise.resolve(miss);
     var b = ctx.addr['相册展示'];
-    return fetchT(b + '/media-check').then(function(r){
+    return fetchT(b + '/api/media-check').then(function(r){
       var ct = r.headers.get('content-type') || '';
       if(r.status !== 200 || ct.toLowerCase().indexOf('json') === -1)
         return {ok:false, detail:'HTTP ' + r.status + ' content-type=' + (ct || '-') + '（期望 JSON）'};
