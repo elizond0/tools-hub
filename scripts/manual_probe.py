@@ -75,7 +75,7 @@ def get_addr_file(tool):
 def probe_album_media(base):
     """相册媒体层：真取图。与 monitor_snapshot.py 的 probe_album_media 同判据。
 
-    做法：GET /media-check 拿「几张真实媒体的路径 + 一张一次性体检票」，
+    做法：GET /api/media-check 拿「几张真实媒体的路径 + 一张一次性体检票」，
     用票真取 1 缩略图 + 2 源图 + 1 封面，判 200 + image/* + ≥512B；
     再反验「无票取图必须 401」——门禁失效就等于照片在公网裸奔。
     票由服务端签发（kind=probe，10 分钟、3 次），本地不需要动态码。
@@ -86,7 +86,7 @@ def probe_album_media(base):
         return [{"item": name_a, "ok": False, "detail": "地址文件失败，无法探测"},
                 {"item": name_b, "ok": False, "detail": "地址文件失败，无法探测"}]
     try:
-        st, b, hd = http(base + "/media-check")
+        st, b, hd = http(base + "/api/media-check")
     except Exception as e:
         msg = "取清单失败 %s: %s" % (type(e).__name__, str(e)[:60])
         return [{"item": name_a, "ok": False, "detail": msg},
