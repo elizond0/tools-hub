@@ -203,6 +203,7 @@
     <a class="tab" href="https://elizond0.github.io/smzdm-daily/" target="_blank" rel="noopener" data-page="https://elizond0.github.io/smzdm-daily/">值得买</a>
     <a class="tab" href="https://elizond0.github.io/gelianghao/" target="_blank" rel="noopener" data-page="https://elizond0.github.io/gelianghao/">哥俩好</a>
     <a class="tab" href="https://elizond0.github.io/paperclip-max/" target="_blank" rel="noopener" data-page="https://elizond0.github.io/paperclip-max/">回形针</a>
+    <a class="tab" href="https://elizond0.github.io/liquid-war/" target="_blank" rel="noopener" data-page="https://elizond0.github.io/liquid-war/">液态战争</a>
   </nav>
   <div class="right">
     <a class="ext" href="monitor.html" target="_blank">监测数据</a>
@@ -210,17 +211,18 @@
 </header>
 <main>
   <div class="main-head">
-    <h1>七个自建工具 · 统一入口</h1>
+    <h1>八个自建工具 · 统一入口</h1>
     <div class="subline">
       <span>按用途分四组：游戏娱乐 / 办公效率 / 生活内容 / 自动化服务。点击页签或卡片在新标签页直接进入对应工具（原站点内容，不作改动）。</span>
     </div>
   </div>
   <div class="tools">
     <section class="group" aria-labelledby="g-game">
-      <div class="group-head"><h2 id="g-game">游戏娱乐</h2><span class="gcount">2</span><span class="gdesc">纯前端小游戏，点开即玩</span></div>
+      <div class="group-head"><h2 id="g-game">游戏娱乐</h2><span class="gcount">3</span><span class="gdesc">纯前端小游戏，点开即玩</span></div>
       <div class="grid">
         <a class="card" href="https://elizond0.github.io/gelianghao/" target="_blank" rel="noopener"><div class="n">哥俩好小游戏</div><div class="t">双人协作跳跃 · 纯静态</div></a>
         <a class="card" href="https://elizond0.github.io/paperclip-max/" target="_blank" rel="noopener"><div class="n">回形针最大主义者</div><div class="t">增量放置游戏 · 纯静态</div></a>
+        <a class="card" href="https://elizond0.github.io/liquid-war/" target="_blank" rel="noopener"><div class="n">液态战争</div><div class="t">距离场液体对战 · 12 关闯关</div></a>
       </div>
     </section>
     <section class="group" aria-labelledby="g-work">
@@ -252,7 +254,7 @@
   <section class="probe" id="probe" aria-labelledby="probeTitle">
     <div class="probe-head">
       <h2 id="probeTitle">手动探测</h2>
-      <span class="ph-sub" id="probeSub">按下按钮，立刻把 13 项从头测一遍（与定时任务同口径，含真取图），结果可写入监测日志。</span>
+      <span class="ph-sub" id="probeSub">按下按钮，立刻把 14 项从头测一遍（与定时任务同口径，含真取图），结果可写入监测日志。</span>
       <button type="button" class="btn" id="probeGo">立即探测</button>
     </div>
     <div class="probe-body">
@@ -289,11 +291,11 @@
   </section>
   <div class="note"><b>说明：</b>本页是纯导航入口，点击工具直接跳转到原站点（新标签页），不做嵌入。各工具彼此独立，某个不可达不影响其他；上方「监测快照」显示的是<b>最新一次</b>探测结果（青龙定时 + 页面手动写入，取时间最近的那次），按真实 HTTP 状态判定（404/503 计为不可达）。完整历史见<a class="inline-link" href="monitor.html" target="_blank">监测服务日志</a>。</div>
 </main>
-<footer class="site-footer"><span data-build>v1.16 · 2026-12-02 23:38</span></footer>
+<footer class="site-footer"><span data-build>v1.17 · 2026-12-03 00:36</span></footer>
 <script>
 (function(){
-  // v1.12：删除「实时 N/N 入口可达」——那组 fetch 只是在本页打开时把五个 Pages 入口
-  // 各请求一次，和监测口径（定时 13 项 / 手动 13 项）不是一回事，既容易误导又多耗流量。
+  // v1.12：删除「实时 N/N 入口可达」——那组 fetch 只是在本页打开时把多个 Pages 入口
+  // 各请求一次，和监测口径（定时 14 项 / 手动 14 项）不是一回事，既容易误导又多耗流量。
   // 入口可达性统一看下方「监测快照」，取数据最新的一次（定时或手动）。
 
   var snapDate=document.getElementById('snapDate'), snapBody=document.getElementById('snapBody');
@@ -368,7 +370,8 @@
     'PDF工具-前端': 'https://elizond0.github.io/pdf-tools/',
     '什么值得买-入口': 'https://elizond0.github.io/smzdm-daily/',
     '哥俩好小游戏-入口': 'https://elizond0.github.io/gelianghao/',
-    '回形针游戏-入口': 'https://elizond0.github.io/paperclip-max/'
+    '回形针游戏-入口': 'https://elizond0.github.io/paperclip-max/',
+    '液态战争-入口': 'https://elizond0.github.io/liquid-war/'
   };
   var TMO = 15000;
 
@@ -392,7 +395,7 @@
       .catch(function(e){ clearTimeout(t); throw e; });
   }
 
-  // ---- 13 项探测，顺序与青龙脚本一致 ----
+  // ---- 14 项探测，顺序与青龙脚本一致 ----
   var STEPS = [
     {name:'相册展示-地址文件(base/nas.json)', run:function(a){ return probeAddr('相册展示', a); }},
     {name:'PDF工具-地址文件(base/nas.json)', run:function(a){ return probeAddr('PDF工具', a); }},
@@ -406,7 +409,8 @@
     {name:'PDF工具-前端', run:function(a){ return probePage(a, PAGES['PDF工具-前端']); }},
     {name:'什么值得买-入口', run:function(a){ return probePage(a, PAGES['什么值得买-入口']); }},
     {name:'哥俩好小游戏-入口', run:function(a){ return probePage(a, PAGES['哥俩好小游戏-入口']); }},
-    {name:'回形针游戏-入口', run:function(a){ return probePage(a, PAGES['回形针游戏-入口']); }}
+    {name:'回形针游戏-入口', run:function(a){ return probePage(a, PAGES['回形针游戏-入口']); }},
+    {name:'液态战争-入口', run:function(a){ return probePage(a, PAGES['液态战争-入口']); }}
   ];
 
   function probeAddr(tool, ctx){
