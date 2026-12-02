@@ -1,0 +1,22 @@
+name: monitor-snapshot
+# v7.3 配套：入口站监测快照定时巡检。脚本 scripts/monitor_snapshot.py 纯标准库，
+# 快照写 data/latest.json + 追加 data/history.json（与青龙版同一脚本、同一分母口径 10 项）。
+# 之前由 NAS 青龙每 8 小时跑一次；现在 Actions 每 2 小时兜底跑，NAS 不在线也不空窗。
+on:
+  schedule:
+    - cron: '13 */2 * * *'   # 每 2 小时第 13 分（避开整点高峰）
+  workflow_dispatch: {}       # 支持手动触发
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run monitor snapshot
+        env:
+          GH_PAT_TOOLSHUB: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/monitor_snapshot.py
