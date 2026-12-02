@@ -3,10 +3,13 @@
 """
 入口站 · 手动探测（本地版）—— 与青龙 monitor_snapshot.py 的 run() 逐条对齐
 ==========================================================================
-诊断用：在本地把 11 项探测原样跑一遍。
+诊断用：在本地把 13 项探测原样跑一遍。
 红线：**判据必须与 scripts/monitor_snapshot.py 的 run() 一致**，否则手动数据进历史后
       与定时数据不可比。若那边改了 PAGES / 路径 / 判据，本文件同步改。
       页面端 index.html 里的同名逻辑也遵循同一口径（三处同源）。
+
+13 项 = 地址文件 2 + 端点 8 + 相册媒体 2 + 相册取图 1（2026-12-02 起，原为 11 项）。
+新增的媒体两项真去 GET /img/*、/video/* 拿字节，不再只看端点状态码。
 
 用法：
     python3 manual_probe.py           # 人读
@@ -19,6 +22,7 @@ import time
 import datetime
 import urllib.request
 import urllib.error
+import urllib.parse
 
 TIMEOUT = 15
 UA = "Mozilla/5.0 (compatible; hub-manual-probe/1.0)"
@@ -68,6 +72,71 @@ def get_addr_file(tool):
     return addr, "地址=" + addr
 
 
+def probe_album_media(base):
+    """相册媒体层：真取图。与 monitor_snapshot.py 的 probe_album_media 同判据。
+
+    做法：GET /media-check 拿「几张真实媒体的路径 + 一张一次性体检票」，
+    用票真取 1 缩略图 + 2 源图 + 1 封面，判 200 + image/* + ≥512B；
+    再反验「无票取图必须 401」——门禁失效就等于照片在公网裸奔。
+    票由服务端签发（kind=probe，10 分钟、3 次），本地不需要动态码。
+    """
+    name_a = "相册展示-媒体清单与门禁"
+    name_b = "相册展示-带票取图(缩略图/源图/封面)"
+    if not base:
+        return [{"item": name_a, "ok": False, "detail": "地址文件失败，无法探测"},
+                {"item": name_b, "ok": False, "detail": "地址文件失败，无法探测"}]
+    try:
+        st, b, hd = http(base + "/media-check")
+    except Exception as e:
+        msg = "取清单失败 %s: %s" % (type(e).__name__, str(e)[:60])
+        return [{"item": name_a, "ok": False, "detail": msg},
+                {"item": name_b, "ok": False, "detail": "清单拿不到，未取图"}]
+    ctype = {k.lower(): v for k, v in hd.items()}.get("content-type", "")
+    if st != 200 or "json" not in ctype.lower():
+        return [{"item": name_a, "ok": False, "detail": "HTTP %d content-type=%s（期望 JSON）" % (st, ctype)},
+                {"item": name_b, "ok": False, "detail": "清单拿不到，未取图"}]
+    try:
+        man = json.loads(b.decode("utf-8", "ignore"))
+    except Exception as e:
+        return [{"item": name_a, "ok": False, "detail": "清单不是合法 JSON：%s" % e},
+                {"item": name_b, "ok": False, "detail": "清单解析失败，未取图"}]
+
+    checks = man.get("checks") or []
+    ticket = str(man.get("ticket") or "")
+    ok_a = bool(man.get("ok")) and bool(checks) and bool(ticket)
+    det_a = "清单 %d 项；%s；%s" % (
+        len(checks), man.get("gate_detail") or "门禁未说明", man.get("self_detail") or "自检未说明")
+    if not ticket:
+        det_a += "；没有拿到体检票"
+
+    ok_b, parts = True, []
+    if not ticket:
+        ok_b, parts = False, ["无体检票，无法取图"]
+    else:
+        want = [c for c in checks if c.get("kind") == "thumb"][:1]
+        want += [c for c in checks if c.get("kind") == "photo"][:2]
+        want += [c for c in checks if c.get("kind") == "poster"][:1]
+        for c in want:
+            p = str(c.get("path") or "")
+            u = base + "/" + p + "?k=" + urllib.parse.quote(ticket, safe="")
+            st2, b2, hd2 = http(u)
+            ct2 = {k.lower(): v for k, v in hd2.items()}.get("content-type", "")
+            ct2 = ct2.split(";")[0].strip().lower()
+            # 200 或 206：支持分块的服务器会回 Partial Content
+            good = st2 in (200, 206) and ct2.startswith("image/") and len(b2) >= 512
+            parts.append("%s %s %s %dB" % (p.split("/")[-1], st2, ct2 or "无类型", len(b2)))
+            ok_b = ok_b and good
+        if want:
+            p0 = str(want[0].get("path") or "")
+            st3, b3, hd3 = http(base + "/" + p0)
+            parts.append("无票 %s" % st3)
+            ok_b = ok_b and st3 == 401
+        else:
+            ok_b, parts = False, ["清单里没有任何可取的媒体"]
+    return [{"item": name_a, "ok": ok_a, "detail": det_a},
+            {"item": name_b, "ok": ok_b, "detail": "；".join(parts)}]
+
+
 def run():
     results = []
     addr_map = {}
@@ -103,6 +172,9 @@ def run():
     else:
         for n in ("相册展示-隧道 /api/health", "相册展示-隧道 index.json 缓存头"):
             results.append({"item": n, "ok": False, "detail": "地址文件失败，无法探测"})
+
+    # ---- 相册媒体层 2 项（2026-12-02 新增，真取图）----
+    results += probe_album_media(base)
 
     # ---- PDF 2 项 ----
     url = addr_map.get("PDF工具")
