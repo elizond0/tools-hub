@@ -85,7 +85,7 @@ def probe_album_media(base):
     `/index.json` 都在 Caddy 门禁**外**，没有一项 GET 过 `/img/*`——媒体层挂了照样满分。
     实测抓到的例子：监测还在报早已失效的旧隧道域名，那一项也是 ✓。
 
-    做法：`GET /media-check` 拿「几张真实媒体的路径 + 一张一次性体检票」，
+    做法：`GET /api/media-check` 拿「几张真实媒体的路径 + 一张一次性体检票」，
     然后用这张票真的去取一张缩略图、一张源图，校验 200 + `image/*` + 体积；
     再验证「无票取图被 401 挡住」。票由服务端签发（kind=probe，10 分钟、3 次），
     监测这边不需要手机动态码，也不需要任何写权限。
@@ -96,7 +96,7 @@ def probe_album_media(base):
         return [{'item': name_a, 'ok': False, 'detail': '地址文件失败，无法探测'},
                 {'item': name_b, 'ok': False, 'detail': '地址文件失败，无法探测'}]
     try:
-        st, b, hd = http(base + '/media-check', timeout=TIMEOUT)
+        st, b, hd = http(base + '/api/media-check', timeout=TIMEOUT)
     except Exception as e:
         msg = '取清单失败 %s: %s' % (type(e).__name__, str(e)[:60])
         return [{'item': name_a, 'ok': False, 'detail': msg},
