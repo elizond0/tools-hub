@@ -36,6 +36,7 @@ PAGES = {
     "什么值得买-入口": "https://elizond0.github.io/smzdm-daily/",
     "哥俩好小游戏-入口": "https://elizond0.github.io/gelianghao/",
     "回形针游戏-入口": "https://elizond0.github.io/paperclip-max/",
+    "液态战争-入口": "https://elizond0.github.io/liquid-war/",
 }
 ADDR_FILES = {
     "相册展示": "https://raw.githubusercontent.com/elizond0/album/main/base.json",
