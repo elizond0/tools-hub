@@ -134,7 +134,8 @@ def probe_album_media(base):
                 st2, b2, hd2 = http(u, timeout=TIMEOUT)
                 ct2 = {k.lower(): v for k, v in hd2.items()}.get('content-type', '')
                 ct2 = ct2.split(';')[0].strip().lower()
-                good = st2 == 200 and ct2.startswith('image/') and len(b2) >= 512
+                # 200 或 206：如果服务器/代理支持分块，可能以 Partial Content 返回
+                good = st2 in (200, 206) and ct2.startswith('image/') and len(b2) >= 512
                 parts.append('%s %s %s %dB' % (p.split('/')[-1], st2, ct2 or '无类型', len(b2)))
                 ok_b = ok_b and good
             except Exception as e:
