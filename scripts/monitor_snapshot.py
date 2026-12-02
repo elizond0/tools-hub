@@ -44,7 +44,7 @@ NAS_KEY = 'pk_38b17a8712c561e6cd80b9d1'
 REPO = 'elizond0/tools-hub'
 PATH = 'data/latest.json'
 HISTORY_PATH = 'data/history.json'
-HISTORY_LIMIT = 240   # 每 8 小时 3 次 ≈ 80 天；超量丢最旧，控制文件体积
+HISTORY_LIMIT = 720   # v7.3 起 Actions 每 2 小时 1 次 ≈ 60 天；超量丢最旧，控制文件体积
 
 
 def http(url, method='GET', headers=None, body=None, timeout=TIMEOUT):
