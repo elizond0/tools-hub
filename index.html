@@ -28,6 +28,8 @@
       linear-gradient(90deg,rgba(28,36,51,.025) 1px,transparent 1px);
     background-size:auto,auto,28px 28px,28px 28px}
   header,main,.site-footer{position:relative;z-index:1}
+  .site-footer{text-align:center;padding:24px 20px 40px;color:var(--muted);font-size:12px}
+  .site-footer [data-build]{font-family:var(--font-mono);letter-spacing:.02em}
   header{min-height:60px;display:flex;align-items:center;gap:16px;padding:0 18px;
     border-bottom:1px solid var(--line);background:var(--card);
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);position:sticky;top:0;z-index:10}
@@ -292,7 +294,7 @@
   </section>
   <div class="note"><b>说明：</b>本页是纯导航入口，点击工具直接跳转到原站点（新标签页），不做嵌入。各工具彼此独立，某个不可达不影响其他；上方「监测快照」显示的是<b>最新一次</b>探测结果（青龙定时 + 页面手动写入，取时间最近的那次），按真实 HTTP 状态判定（404/503 计为不可达）。完整历史见<a class="inline-link" href="monitor.html" target="_blank">监测服务日志</a>。</div>
 </main>
-<footer class="site-footer"><span data-build>v1.20 · 2026-12-05 20:15</span></footer>
+<footer class="site-footer"><span data-build>v1.21 · 2026-12-05 20:18</span></footer>
 <script>
 (function(){
   // v1.12：删除「实时 N/N 入口可达」——那组 fetch 只是在本页打开时把五个 Pages 入口
