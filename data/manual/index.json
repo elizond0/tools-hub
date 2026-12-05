@@ -1,5 +1,11 @@
 [
   {
+    "path": "data/manual/20261205-201156.json",
+    "date": "2026-12-05 20:11",
+    "summary": "14/14",
+    "source": "manual"
+  },
+  {
     "path": "data/manual/20261205-184007.json",
     "date": "2026-12-05 18:40",
     "summary": "13/14",
