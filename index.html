@@ -291,7 +291,7 @@
   </section>
   <div class="note"><b>说明：</b>本页是纯导航入口，点击工具直接跳转到原站点（新标签页），不做嵌入。各工具彼此独立，某个不可达不影响其他；上方「监测快照」显示的是<b>最新一次</b>探测结果（青龙定时 + 页面手动写入，取时间最近的那次），按真实 HTTP 状态判定（404/503 计为不可达）。完整历史见<a class="inline-link" href="monitor.html" target="_blank">监测服务日志</a>。</div>
 </main>
-<footer class="site-footer"><span data-build>v1.18 · 2026-12-05 02:06</span></footer>
+<footer class="site-footer"><span data-build>v1.19 · 2026-12-05 19:41</span></footer>
 <script>
 (function(){
   // v1.12：删除「实时 N/N 入口可达」——那组 fetch 只是在本页打开时把五个 Pages 入口
@@ -540,45 +540,71 @@
     }).catch(function(){ return {st:0, ct:'', n:0}; });
   }
 
+  /* 2026-12-05 v1.19（方案 D）：取图从 4 张减到 2 张（1 缩略 + 1 源图）。
+     为什么：体检票 6 次额度由所有探测共用，页面手动那轮与青龙定时那轮若撞在
+     10 分钟缓存期内，两轮各 4 张 = 8 次 > 6，后一轮第 3 张起被 401 判失败。
+     减到 2 张后每轮 2 次、两轮 4 次，稳在额度内；且「确定图片有效」只需 2 张
+     （缩略图 + 源图各一，覆盖两条取图路径），封面/第二张源图是冗余。
+     再叠一层换票重试：若 401 是额度被别的探测临时抢光，重取一张票再验一次。 */
   function probeMediaFetch(ctx){
+    function oneRound(ticket){
+      var m = ctx.media, base = m.base;
+      /* 1 缩略 + 1 源图：覆盖两类取图路径即可判定「图片有效」 */
+      var want = pickBy(m.checks, 'thumb', 1).concat(pickBy(m.checks, 'photo', 1));
+      if(!want.length) return Promise.resolve({ok:false, detail:'清单里没有任何可取的媒体'});
+
+      var parts = [], ok = true, i = 0;
+      function step(){
+        if(i >= want.length) return after();
+        var c = want[i++];
+        var p = String(c.path || '');
+        return fetchOne(base, p, ticket).then(function(x){
+          /* 200 或 206 都算成功：请求带了 Range，支持分块的服务器正常回 206 Partial Content。
+             2026-12-02 离线演练抓到的：只判 200 会把合格的图判成失败。 */
+          var good = (x.st === 200 || x.st === 206) && x.ct.indexOf('image/') === 0 && x.n >= 512;
+          parts.push(shortName(p) + ' ' + (x.st || 'ERR') + ' ' + (x.ct || '无类型') + ' ' + x.n + 'B');
+          ok = ok && good;
+          return step();
+        });
+      }
+      function after(){
+        var p0 = String(want[0].path || '');
+        var u = base + '/' + p0;
+        return fetchT(u).then(function(r){
+          if(r.type === 'opaque'){
+            parts.push('无票 opaque（被拒）'); return {ok:ok, detail:parts.join('；')};
+          }
+          parts.push('无票 ' + r.status);
+          ok = ok && r.status === 401;
+          return {ok:ok, detail:parts.join('；')};
+        }).catch(function(){
+          /* 读不到响应 = 被 gates 拒了（401 无 CORS 头），按通过计，理由见上 */
+          parts.push('无票 被拒(无 CORS 头)');
+          return {ok:ok, detail:parts.join('；')};
+        });
+      }
+      return step();
+    }
+
     var miss = needMedia(ctx, '取图'); if(miss) return Promise.resolve(miss);
     var m = ctx.media, base = m.base, ticket = m.ticket;
-    var want = pickBy(m.checks, 'thumb', 1)
-      .concat(pickBy(m.checks, 'photo', 2))
-      .concat(pickBy(m.checks, 'poster', 1));
-    if(!want.length) return Promise.resolve({ok:false, detail:'清单里没有任何可取的媒体'});
-
-    var parts = [], ok = true, i = 0;
-    function step(){
-      if(i >= want.length) return after();
-      var c = want[i++];
-      var p = String(c.path || '');
-      return fetchOne(base, p, ticket).then(function(x){
-        /* 200 或 206 都算成功：请求带了 Range，支持分块的服务器正常回 206 Partial Content。
-           2026-12-02 离线演练抓到的：只判 200 会把合格的图判成失败。 */
-        var good = (x.st === 200 || x.st === 206) && x.ct.indexOf('image/') === 0 && x.n >= 512;
-        parts.push(shortName(p) + ' ' + (x.st || 'ERR') + ' ' + (x.ct || '无类型') + ' ' + x.n + 'B');
-        ok = ok && good;
-        return step();
-      });
-    }
-    function after(){
-      var p0 = String(want[0].path || '');
-      var u = base + '/' + p0;
-      return fetchT(u).then(function(r){
-        if(r.type === 'opaque'){
-          parts.push('无票 opaque（被拒）'); return {ok:ok, detail:parts.join('；')};
-        }
-        parts.push('无票 ' + r.status);
-        ok = ok && r.status === 401;
-        return {ok:ok, detail:parts.join('；')};
-      }).catch(function(){
-        /* 读不到响应 = 被 gates 拒了（401 无 CORS 头），按通过计，理由见上 */
-        parts.push('无票 被拒(无 CORS 头)');
-        return {ok:ok, detail:parts.join('；')};
-      });
-    }
-    return step();
+    return oneRound(ticket).then(function(r){
+      if(r.ok) return r;
+      /* 失败时重取一次票：/api/media-check 在旧票额度耗尽时会签新票，
+         若新票与前票不同则用新票再验一轮，避开与青龙定时任务抢额度的竞态；
+         若票没变（说明不是额度问题，真有媒体故障）则原样返回，不掩盖真故障。 */
+      return fetchT(base + '/api/media-check').then(function(resp){
+        return resp.ok ? resp.json() : null;
+      }).then(function(d){
+        var fresh = d && String(d.ticket || '');
+        if(!fresh || fresh === ticket) return r;
+        m.ticket = fresh;
+        return oneRound(fresh).then(function(r2){
+          r2.detail += '（换票重试通过）';
+          return r2;
+        });
+      }).catch(function(){ return r; });
+    });
   }
 
   function shortName(p){ var a = String(p).split('/'); return a[a.length-1]; }
