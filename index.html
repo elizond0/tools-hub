@@ -285,13 +285,14 @@
         <b>写在哪：</b>手动记录存 <code>data/manual/</code>，不动定时任务的 <code>latest.json</code>，
         也不改 <code>history.json</code>——三份数据各写各的，谁也不覆盖谁。
         <a class="inline-link" href="monitor.html" target="_blank">监测日志</a>会把手动记录和定时快照并排显示（带「手动」徽标）。<br>
+        <b>写入后看不到新时间：</b>Pages 从提交到上线有约 30 秒延迟（CDN 缓存 10 分钟），稍等再刷新即可，数据已经安全落盘。<br>
         <b>后端连不上时：</b>用右边的「改用 GitHub 手动提交」兜底，或点「复制结果」自己粘。
       </div>
     </div>
   </section>
   <div class="note"><b>说明：</b>本页是纯导航入口，点击工具直接跳转到原站点（新标签页），不做嵌入。各工具彼此独立，某个不可达不影响其他；上方「监测快照」显示的是<b>最新一次</b>探测结果（青龙定时 + 页面手动写入，取时间最近的那次），按真实 HTTP 状态判定（404/503 计为不可达）。完整历史见<a class="inline-link" href="monitor.html" target="_blank">监测服务日志</a>。</div>
 </main>
-<footer class="site-footer"><span data-build>v1.19 · 2026-12-05 19:41</span></footer>
+<footer class="site-footer"><span data-build>v1.20 · 2026-12-05 20:15</span></footer>
 <script>
 (function(){
   // v1.12：删除「实时 N/N 入口可达」——那组 fetch 只是在本页打开时把五个 Pages 入口
@@ -797,9 +798,10 @@
       if(o.s === 200 && o.j && o.j.ok){
         writing = false;
         pwMsg.className = 'pw-msg ok';
-        pwMsg.textContent = '已写入 · ' + (payload.date || '') + ' · ' +
-                            (o.j.summary || '') + (o.j.commit ? ' · ' + o.j.commit : '') +
-                            (o.j.indexed === false ? '（索引没更新，日志页稍后自动补）' : '');
+        pwMsg.textContent = '已写入 ' + (payload.date || '') + '（' + (o.j.summary || '') + '）' +
+                            (o.j.commit ? ' · ' + o.j.commit : '') +
+                            '。数据已提交，约 30 秒后刷新页面即可看到最新时间。' +
+                            (o.j.indexed === false ? ' 索引暂未更新，日志页会自动补上。' : '');
         writeBox.classList.add('done');
         pwCode.value = '';
         pwCode.disabled = true;
