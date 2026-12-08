@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated": "2026-12-08 04:59:04",
-  "count": 63,
+  "updated": "2026-12-08 16:01:28",
+  "count": 64,
   "records": [
     {
       "date": "2026-11-23 21:20",
@@ -4167,6 +4167,82 @@
     },
     {
       "date": "2026-12-08 04:59",
+      "summary": "14/14",
+      "results": [
+        {
+          "item": "相册展示-地址文件(base/nas.json)",
+          "ok": true,
+          "detail": "地址=https://bone-proceed-shortly-trust.trycloudflare.com"
+        },
+        {
+          "item": "PDF工具-地址文件(base/nas.json)",
+          "ok": true,
+          "detail": "地址=https://accommodation-contacting-alert-scanned.trycloudflare.com"
+        },
+        {
+          "item": "相册展示-隧道 /api/health",
+          "ok": true,
+          "detail": "HTTP 200 body={\"ok\": true} ACAO=*"
+        },
+        {
+          "item": "相册展示-隧道 index.json 缓存头",
+          "ok": true,
+          "detail": "HTTP 200 cache-control=no-store"
+        },
+        {
+          "item": "相册展示-媒体清单与门禁",
+          "ok": true,
+          "detail": "清单 4 项；门禁放行 204（forward_auth 在线且认票）；图在 img/t/cc8100c52455c08ffa9bbd8a9a89a8ef.jpg 61185B（本机直读，未过门禁）"
+        },
+        {
+          "item": "相册展示-带票取图(缩略图/源图/封面)",
+          "ok": true,
+          "detail": "cc8100c52455c08ffa9bbd8a9a89a8ef.jpg 200 image/jpeg 61185B；cc8100c52455c08ffa9bbd8a9a89a8ef.jpg 200 image/jpeg 385935B；img_0436(20260613-162348).jpg 200 image/jpeg 413393B；img_5004.jpg 200 image/jpeg 26679B；无票 401"
+        },
+        {
+          "item": "PDF工具-隧道门禁(无key)",
+          "ok": true,
+          "detail": "HTTP 403"
+        },
+        {
+          "item": "PDF工具-隧道预检(OPTIONS)",
+          "ok": true,
+          "detail": "HTTP 204 ACAO=*"
+        },
+        {
+          "item": "相册展示-前端",
+          "ok": true,
+          "detail": "HTTP 200"
+        },
+        {
+          "item": "PDF工具-前端",
+          "ok": true,
+          "detail": "HTTP 200"
+        },
+        {
+          "item": "什么值得买-入口",
+          "ok": true,
+          "detail": "HTTP 200"
+        },
+        {
+          "item": "哥俩好小游戏-入口",
+          "ok": true,
+          "detail": "HTTP 200"
+        },
+        {
+          "item": "回形针游戏-入口",
+          "ok": true,
+          "detail": "HTTP 200"
+        },
+        {
+          "item": "液态战争-入口",
+          "ok": true,
+          "detail": "HTTP 200"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-08 16:01",
       "summary": "14/14",
       "results": [
         {
