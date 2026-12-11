@@ -270,7 +270,7 @@
   </div>
 
   <details class="funfold" id="funSites">
-    <summary>有趣网站 <span class="fcount">2</span><span class="chev">展开 / 收起 ▾</span></summary>
+    <summary>有趣网站 <span class="fcount" id="funCount">0</span><span class="chev">展开 / 收起 ▾</span></summary>
     <div class="funfold-body">
       <p class="fun-note">别人做的好东西，点击卡片直达原站；我们不移植、不托管。以后发现新的成熟 demo，往这里加一张卡片即可。</p>
       <div class="grid">
@@ -288,7 +288,7 @@
   <section class="probe" id="probe" aria-labelledby="probeTitle">
     <div class="probe-head">
       <h2 id="probeTitle">手动探测</h2>
-      <span class="ph-sub" id="probeSub">按下按钮，立刻把 14 项从头测一遍（与定时任务同口径，含真取图），结果可写入监测日志。</span>
+      <span class="ph-sub" id="probeSub">按下按钮，立刻把 15 项从头测一遍（与定时任务同口径，含真取图），结果可写入监测日志。</span>
       <button type="button" class="btn" id="probeGo">立即探测</button>
     </div>
     <div class="probe-body">
@@ -326,7 +326,7 @@
   </section>
   <div class="note"><b>说明：</b>本页是纯导航入口，点击工具直接跳转到原站点（新标签页），不做嵌入。各工具彼此独立，某个不可达不影响其他；上方「监测快照」显示的是<b>最新一次</b>探测结果（青龙定时 + 页面手动写入，取时间最近的那次），按真实 HTTP 状态判定（404/503 计为不可达）。完整历史见<a class="inline-link" href="monitor.html" target="_blank">监测服务日志</a>。</div>
 </main>
-<footer class="site-footer"><span data-build>v1.22 · 2026-12-11 15:34</span></footer>
+<footer class="site-footer"><span data-build>v1.23 · 2026-12-11 16:17</span></footer>
 <script>
 (function(){
   // v1.12：删除「实时 N/N 入口可达」——那组 fetch 只是在本页打开时把五个 Pages 入口
@@ -388,6 +388,14 @@
     if(!d) return showErr('监测数据读取失败，稍后重试');
     renderSnap(d);
   }).catch(function(){ showErr('监测数据读取失败，稍后重试'); });
+
+  // 有趣网站折叠区：自动数卡片数量，新增卡片后无需手改计数
+  var funCount = document.getElementById('funCount');
+  var funFold = document.getElementById('funSites');
+  if (funCount && funFold) {
+    var n = funFold.querySelectorAll('.funfold-body .grid .card').length;
+    funCount.textContent = String(n);
+  }
 })();
 </script>
 <script>
@@ -407,6 +415,12 @@
     '哥俩好小游戏-入口': 'https://elizond0.github.io/gelianghao/',
     '回形针游戏-入口': 'https://elizond0.github.io/paperclip-max/',
     '液态战争-入口': 'https://elizond0.github.io/liquid-war/'
+  };
+  // 有趣网站折叠区里的外链，与青龙 monitor_snapshot.py / scripts/manual_probe.py 同源，
+  // 新增/删除卡片时三处同步改。两个外站均返回 ACAO:*，浏览器可直读状态。
+  var FUN_SITES = {
+    '江山时序': 'https://deanchen.me/jiangshan-map/?lang=zh',
+    'three.js 官方样例': 'https://threejs.org/examples/'
   };
   var TMO = 15000;
 
@@ -430,7 +444,7 @@
       .catch(function(e){ clearTimeout(t); throw e; });
   }
 
-  // ---- 14 项探测，顺序与定时脚本一致 ----
+  // ---- 15 项探测，顺序与定时脚本一致 ----
   var STEPS = [
     {name:'相册展示-地址文件(base/nas.json)', run:function(a){ return probeAddr('相册展示', a); }},
     {name:'PDF工具-地址文件(base/nas.json)', run:function(a){ return probeAddr('PDF工具', a); }},
@@ -445,8 +459,28 @@
     {name:'什么值得买-入口', run:function(a){ return probePage(a, PAGES['什么值得买-入口']); }},
     {name:'哥俩好小游戏-入口', run:function(a){ return probePage(a, PAGES['哥俩好小游戏-入口']); }},
     {name:'回形针游戏-入口', run:function(a){ return probePage(a, PAGES['回形针游戏-入口']); }},
-    {name:'液态战争-入口', run:function(a){ return probePage(a, PAGES['液态战争-入口']); }}
+    {name:'液态战争-入口', run:function(a){ return probePage(a, PAGES['液态战争-入口']); }},
+    {name:'有趣网站-链接有效性(' + Object.keys(FUN_SITES).length + ')', run:function(a){ return probeFunSites(a); }}
   ];
+
+  // 有趣网站：逐个探测 FUN_SITES，全部 200 才算 ok，detail 拼接每个站点状态。
+  function probeFunSites(ctx){
+    var names = Object.keys(FUN_SITES), parts = [], ok = names.length > 0;
+    return Promise.all(names.map(function(name){
+      // 不加 '?t='：江山时序的 URL 已带 ?lang=zh，再拼 ?t= 会破坏查询串。
+      // fetchT 自带 cache:'no-store'，已足够绕开缓存。
+      return fetchT(FUN_SITES[name]).then(function(r){
+        parts.push(name + ' HTTP ' + r.status);
+        return r.status === 200;
+      }).catch(function(e){
+        parts.push(name + ' ' + (e && e.name ? e.name : 'ERR'));
+        return false;
+      });
+    })).then(function(oks){
+      oks.forEach(function(o){ ok = ok && o; });
+      return {ok: ok, detail: parts.join('；') || '清单为空'};
+    });
+  }
 
   function probeAddr(tool, ctx){
     return fetchT(ADDR[tool] + '?t=' + Date.now()).then(function(r){
@@ -699,7 +733,7 @@
         el.classList.add(r.ok ? 'ok' : 'bad');
         el.querySelector('.dt').textContent = r.detail;
         i++;
-        // 留 120ms 让人看清状态色再进下一条，整体 14 条约 4~7 秒（媒体两项要多取几张图）
+        // 留 120ms 让人看清状态色再进下一条，整体 15 条约 4~7 秒（媒体两项要多取几张图）
         setTimeout(next, 120);
       });
     }

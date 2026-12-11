@@ -3,12 +3,13 @@
 """
 入口站 · 手动探测（本地版）—— 与青龙 monitor_snapshot.py 的 run() 逐条对齐
 ==========================================================================
-诊断用：在本地把 14 项探测原样跑一遍。
+诊断用：在本地把 15 项探测原样跑一遍。
 红线：**判据必须与 scripts/monitor_snapshot.py 的 run() 一致**，否则手动数据进历史后
       与定时数据不可比。若那边改了 PAGES / 路径 / 判据，本文件同步改。
       页面端 index.html 里的同名逻辑也遵循同一口径（三处同源）。
 
-14 项 = 地址文件 2 + 端点 8 + 相册媒体 2 + 相册取图 1（2026-12-02 起，原为 11 项）。
+15 项 = 地址文件 2 + 端点 8 + 相册媒体 2 + 相册取图 1（2026-12-02 起，原为 11 项）
+      + 有趣网站链接有效性 1（折叠区外链聚合项，与青龙 FUN_SITES 同源）。
 新增的媒体两项真去 GET /img/*、/video/* 拿字节，不再只看端点状态码。
 
 用法：
@@ -38,6 +39,13 @@ PAGES = {
     "哥俩好小游戏-入口": "https://elizond0.github.io/gelianghao/",
     "回形针游戏-入口": "https://elizond0.github.io/paperclip-max/",
     "液态战争-入口": "https://elizond0.github.io/liquid-war/",
+}
+# 有趣网站：入口站折叠区里的外链。逐个探测 HTTP 200，全部通过才算 ok。
+# FUN_SITES 与入口站「有趣网站」折叠区卡片、青龙 monitor_snapshot.py 一一对应，
+# 新增/删除卡片时三处同步改（青龙 / 本文件 / 页面端 index.html）。
+FUN_SITES = {
+    "江山时序": "https://deanchen.me/jiangshan-map/?lang=zh",
+    "three.js 官方样例": "https://threejs.org/examples/",
 }
 
 
@@ -195,13 +203,28 @@ def run():
         for n in ("PDF工具-隧道门禁(无key)", "PDF工具-隧道预检(OPTIONS)"):
             results.append({"item": n, "ok": False, "detail": "地址文件失败，无法探测"})
 
-    # ---- 5 个前端 ----
+    # ---- 6 个前端 ----
     for name, u in PAGES.items():
         try:
             st, b, hd = http(u)
             results.append({"item": name, "ok": st == 200, "detail": "HTTP %d" % st})
         except Exception as e:
             results.append({"item": name, "ok": False, "detail": str(e)[:80]})
+
+    # ---- 有趣网站链接有效性 1 项：逐个探测 FUN_SITES，全部 200 才算 ok ----
+    fun_parts, fun_ok = [], True
+    for name, u in FUN_SITES.items():
+        try:
+            st, b, hd = http(u)
+            one_ok = st == 200
+            fun_parts.append("%s HTTP %d" % (name, st))
+        except Exception as e:
+            one_ok = False
+            fun_parts.append("%s %s" % (name, type(e).__name__))
+        fun_ok = fun_ok and one_ok
+    results.append({"item": "有趣网站-链接有效性(%d)" % len(FUN_SITES),
+                    "ok": fun_ok and len(FUN_SITES) > 0,
+                    "detail": "；".join(fun_parts) if fun_parts else "清单为空"})
 
     total = len(results)
     good = sum(1 for r in results if r["ok"])

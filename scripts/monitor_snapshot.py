@@ -3,7 +3,7 @@
 """
 工具入口站 · 监测快照自动刷新（青龙版，每 8 小时）
 =====================================================================
-公网只读探测 13 项（含相册带票取图 2 项）+ 签到 NAS 端核对 1 项 → 生成 latest.json → PUT 到 GitHub。
+公网只读探测 15 项（含相册带票取图 2 项 + 有趣网站链接有效性 1 项）+ 签到 NAS 端核对 1 项 → 生成 latest.json → PUT 到 GitHub。
 
 设计原则（对齐云端 monitor.py 与《nas工具部署指引》§11）：
   1. 只读探测，不登录 NAS、不改服务、不碰隧道配置。
@@ -16,8 +16,9 @@
 环境变量（青龙「环境变量」里配置，脚本本身不含任何密钥）：
   GH_PAT_TOOLSHUB  GitHub PAT（需对 elizond0/tools-hub 有 push 权限）
 
-分母口径：固定 13 项 = 地址文件 2 + 端点 8 + 相册媒体 2 + 相册取图 1（2026-12-02 起，
-原为 11 项）；签到 NAS 端当天执行则另记 1 项（说明列），
+分母口径：固定 15 项 = 地址文件 2 + 隧道端点 4 + 相册媒体 2 + Pages 前端 6 + 有趣网站 1
+（相册媒体两项 2026-12-02 起、有趣网站一项 2026-12-11 起；原为 11 项）；
+签到 NAS 端当天执行则另记 1 项（说明列），
 不进 results 数组（保持入口站兼容），只在 stdout 日志体现。验证码工具永不纳入。
 
 退出码：0 正常 / 1 探测到异常 / 2 脚本自身异常（含缺密钥、写 GitHub 失败）
@@ -26,6 +27,7 @@ import sys, json, os, base64, datetime, urllib.request, urllib.error, urllib.par
 
 CTX = ssl.create_default_context()
 TIMEOUT = 20
+FUN_TIMEOUT = TIMEOUT   # 有趣网站为公网外站，与内部端点同口径；需单独调缩短时改这一行
 UA = {'User-Agent': 'tools-hub-monitor/1.0'}
 
 ADDR = {
@@ -41,6 +43,12 @@ PAGES = {
     '哥俩好小游戏-入口': 'https://elizond0.github.io/gelianghao/',
     '回形针游戏-入口': 'https://elizond0.github.io/paperclip-max/',
     '液态战争-入口': 'https://elizond0.github.io/liquid-war/',
+}
+# 有趣网站：入口站折叠区里的外链。逐个探测 HTTP 200，全部通过才算 ok。
+# 折叠区新增/删除卡片时，同步改这里（三份脚本 + 页面端四处对齐）。
+FUN_SITES = {
+    '江山时序': 'https://deanchen.me/jiangshan-map/?lang=zh',
+    'three.js 官方样例': 'https://threejs.org/examples/',
 }
 NAS_KEY = 'pk_38b17a8712c561e6cd80b9d1'
 REPO = 'elizond0/tools-hub'
@@ -223,6 +231,22 @@ def run():
             results.append({'item': name, 'ok': st == 200, 'detail': 'HTTP %d' % st})
         except Exception as e:
             results.append({'item': name, 'ok': False, 'detail': type(e).__name__ + ': ' + str(e)[:60]})
+
+    # 有趣网站链接有效性（通用探测项）：逐个探测 FUN_SITES，全部 200 才算 ok。
+    # FUN_SITES 与入口站「有趣网站」折叠区卡片一一对应，新增/删除卡片时同步改这里。
+    fun_parts, fun_ok = [], True
+    for name, u in FUN_SITES.items():
+        try:
+            st, b, hd = http(u, timeout=FUN_TIMEOUT)
+            one_ok = st == 200
+            fun_parts.append('%s HTTP %d' % (name, st))
+        except Exception as e:
+            one_ok = False
+            fun_parts.append('%s %s' % (name, type(e).__name__))
+        fun_ok = fun_ok and one_ok
+    results.append({'item': '有趣网站-链接有效性(%d)' % len(FUN_SITES),
+                    'ok': fun_ok and len(FUN_SITES) > 0,
+                    'detail': '；'.join(fun_parts) if fun_parts else '清单为空'})
 
     return results
 
