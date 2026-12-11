@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>我的工具站 · 统一入口</title>
+<title>拾趣 · 自建工具入口</title>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card2:#eef1f6; --line:#dfe4ec; --line-soft:#eaedf3;
@@ -33,8 +33,28 @@
   header{min-height:60px;display:flex;align-items:center;gap:16px;padding:0 18px;
     border-bottom:1px solid var(--line);background:var(--card);
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);position:sticky;top:0;z-index:10}
-  .brand{font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:.02em;white-space:nowrap}
-  .brand span{color:var(--accent)}
+  .brand{display:flex;align-items:center;min-height:44px}
+  .brand-dots{display:grid;grid-template-columns:repeat(2,8px);grid-template-rows:repeat(2,8px);gap:3px}
+  .brand-dots i{display:block;border-radius:2px;background:var(--accent)}
+  .brand-dots i:nth-child(2){background:var(--ok)}
+  .brand-dots i:nth-child(3){background:var(--warn)}
+  .brand-dots i:nth-child(4){background:#9b59b6}
+  /* 拾趣折叠区：有趣网站入口 */
+  .funfold{margin:0 0 28px;border:1px solid var(--line);border-radius:var(--radius-md);
+    background:rgba(255,255,255,.94);box-shadow:var(--shadow);overflow:hidden}
+  .funfold summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;
+    padding:14px 18px;min-height:52px;font-family:var(--font-display);font-weight:700;font-size:15px;
+    transition:background var(--dur) var(--ease)}
+  .funfold summary::-webkit-details-marker{display:none}
+  .funfold summary:hover{background:var(--accent-soft)}
+  .funfold summary .chev{margin-left:auto;color:var(--muted);font-size:12px;transition:transform var(--dur) var(--ease)}
+  .funfold[open] summary .chev{transform:rotate(180deg)}
+  .funfold summary .fcount{font:11px var(--font-mono);color:var(--muted);background:var(--card2);
+    border:1px solid var(--line-soft);border-radius:999px;padding:1px 8px;font-weight:400}
+  .funfold-body{padding:2px 18px 18px}
+  .funfold-body .grid{margin:0}
+  .fun-note{color:var(--muted);font-size:12px;margin:0 0 14px;line-height:1.6}
+  .fun-note a{color:var(--accent)}
   nav{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
   nav::-webkit-scrollbar{display:none}
   .tab{background:transparent;border:1px solid transparent;color:var(--muted);cursor:pointer;
@@ -197,7 +217,7 @@
 </head>
 <body>
 <header>
-  <div class="brand">我的<span>工具站</span></div>
+  <div class="brand" aria-label="拾趣" role="img"><span class="brand-dots"><i></i><i></i><i></i><i></i></span></div>
   <nav id="nav">
     <a class="tab active" href="index.html">总览</a>
     <a class="tab" href="https://elizond0.github.io/album/" target="_blank" rel="noopener" data-page="https://elizond0.github.io/album/">相册</a>
@@ -213,9 +233,9 @@
 </header>
 <main>
   <div class="main-head">
-    <h1>八个自建工具 · 统一入口</h1>
+    <h1>拾趣</h1>
     <div class="subline">
-      <span>按用途分四组：游戏娱乐 / 办公效率 / 生活内容 / 自动化服务。点击页签或卡片在新标签页直接进入对应工具（原站点内容，不作改动）。</span>
+      <span>自建工具的统一入口。点击页签或卡片在新标签页直接进入对应工具（原站点内容，不作改动）。</span>
     </div>
   </div>
   <div class="tools">
@@ -248,6 +268,18 @@
       </div>
     </section>
   </div>
+
+  <details class="funfold" id="funSites">
+    <summary>有趣网站 <span class="fcount">2</span><span class="chev">展开 / 收起 ▾</span></summary>
+    <div class="funfold-body">
+      <p class="fun-note">别人做的好东西，点击卡片直达原站；我们不移植、不托管。以后发现新的成熟 demo，往这里加一张卡片即可。</p>
+      <div class="grid">
+        <a class="card" href="https://deanchen.me/jiangshan-map/?lang=zh" target="_blank" rel="noopener"><div class="n">江山时序</div><div class="t">中国历史交互地图 · 战国至今，拖时间轴看疆域变迁</div></a>
+        <a class="card" href="https://threejs.org/examples/" target="_blank" rel="noopener"><div class="n">three.js 官方样例</div><div class="t">Web 3D 交互 demo 合集 · 粒子 / 着色器 / 物理</div></a>
+      </div>
+    </div>
+  </details>
+
   <section class="snapshot">
     <h2>监测快照 <span id="snapDate" class="muted-t" style="font:12px var(--font-body);font-weight:400"></span></h2>
     <table><thead><tr><th>工具名</th><th>结果</th><th>说明</th></tr></thead>
@@ -294,7 +326,7 @@
   </section>
   <div class="note"><b>说明：</b>本页是纯导航入口，点击工具直接跳转到原站点（新标签页），不做嵌入。各工具彼此独立，某个不可达不影响其他；上方「监测快照」显示的是<b>最新一次</b>探测结果（青龙定时 + 页面手动写入，取时间最近的那次），按真实 HTTP 状态判定（404/503 计为不可达）。完整历史见<a class="inline-link" href="monitor.html" target="_blank">监测服务日志</a>。</div>
 </main>
-<footer class="site-footer"><span data-build>v1.21 · 2026-12-05 20:18</span></footer>
+<footer class="site-footer"><span data-build>v1.22 · 2026-12-11 15:34</span></footer>
 <script>
 (function(){
   // v1.12：删除「实时 N/N 入口可达」——那组 fetch 只是在本页打开时把五个 Pages 入口
