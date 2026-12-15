@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>监测服务日志 · 我的工具站</title>
+<title>拾趣 · 监测服务日志</title>
 <style>
   :root{
-    --bg:#f6f7fb; --card:#ffffff; --card2:#f1f3f8; --line:#dfe4ec; --line-soft:#eaedf3;
+    --bg:#f6f7fb; --card:#ffffff; --card2:#eef1f6; --line:#dfe4ec; --line-soft:#eaedf3;
     --fg:#1f2736; --muted:#687182; --ok:#147a52; --bad:#c83c44; --warn:#a56a12; --accent:#3659d6;
     --accent-soft:rgba(54,89,214,.10);
     --font-display:ui-serif,"Noto Serif CJK SC","Songti SC","STSong",Georgia,serif;
@@ -14,25 +14,31 @@
     --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     --space-1:4px; --space-2:8px; --space-3:16px; --space-4:24px; --space-5:40px;
     --radius-sm:8px; --radius-md:12px; --radius-lg:18px;
-    --shadow:0 2px 12px rgba(31,39,54,.05); --shadow-hover:0 10px 26px rgba(54,89,214,.10);
+    --shadow:0 2px 12px rgba(28,36,51,.05); --shadow-hover:0 12px 28px rgba(54,89,214,.12);
     --ease:cubic-bezier(.16,1,.3,1); --dur:320ms;
   }
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg)}
-  body{font:14px/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+  body{font:14px/1.65 var(--font-body);-webkit-font-smoothing:antialiased}
   body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
     background:
-      radial-gradient(44rem 28rem at 92% -10%,rgba(54,89,214,.09),transparent 60%),
-      radial-gradient(36rem 24rem at 4% 8%,rgba(20,122,82,.06),transparent 60%),
-      linear-gradient(rgba(31,39,54,.022) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(31,39,54,.022) 1px,transparent 1px);
+      radial-gradient(48rem 30rem at 8% -12%,rgba(54,89,214,.10),transparent 62%),
+      radial-gradient(40rem 26rem at 96% 4%,rgba(20,122,82,.08),transparent 58%),
+      linear-gradient(rgba(28,36,51,.025) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(28,36,51,.025) 1px,transparent 1px);
     background-size:auto,auto,28px 28px,28px 28px}
   header,main,.site-footer{position:relative;z-index:1}
   a{color:inherit}
-  header{min-height:60px;display:flex;align-items:center;gap:18px;padding:0 18px;
-    border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:10}
-  .brand{font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:.02em;white-space:nowrap}
-  .brand span{color:var(--accent)}
+  header{min-height:60px;display:flex;align-items:center;gap:16px;padding:0 18px;
+    border-bottom:1px solid var(--line);background:var(--card);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);position:sticky;top:0;z-index:10}
+  .brand{display:flex;align-items:center;min-height:44px;text-decoration:none;flex:none}
+  .brand-dots{display:grid;grid-template-columns:repeat(2,8px);grid-template-rows:repeat(2,8px);gap:3px}
+  .brand-dots i{display:block;border-radius:2px;background:var(--accent)}
+  .brand-dots i:nth-child(2){background:var(--ok)}
+  .brand-dots i:nth-child(3){background:var(--warn)}
+  .brand-dots i:nth-child(4){background:#9b59b6}
+  .page-title{font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:.02em;white-space:nowrap;color:var(--fg)}
   .head-right{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;cursor:pointer;
     min-height:44px;padding:7px 12px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);color:var(--muted);
@@ -107,7 +113,8 @@
   pre{white-space:pre-wrap;word-break:break-word;margin:0 0 14px;padding:12px;background:var(--card2);
     border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--fg);font:11px/1.6 var(--font-mono);max-height:420px;overflow:auto}
   a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .site-footer{max-width:980px;margin:0 auto;padding:0 24px 30px;color:var(--muted);font:11px var(--font-mono);text-align:center}
+  .site-footer{text-align:center;padding:24px 20px 40px;color:var(--muted);font-size:12px}
+  .site-footer [data-build]{font-family:var(--font-mono);letter-spacing:.02em}
   .loading{padding:30px;text-align:center;color:var(--muted)}
   @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:no-preference){
@@ -116,7 +123,7 @@
     .wrap,.note,details{animation:riseIn var(--dur) var(--ease) 160ms both}
   }
   @media(max-width:720px){
-    header{gap:10px;padding:0 12px;min-height:56px}.brand{font-size:15px}
+    header{gap:10px;padding:0 12px;min-height:56px}.page-title{font-size:14px}
     main{padding:22px 14px 34px}.hero{padding:18px}.score-num{font-size:34px}
     .hist-time{font-size:12px}.hist-badge{display:none}
   }
@@ -137,9 +144,9 @@
 </head>
 <body>
 <header>
-  <div class="brand">我的<span>工具站</span></div>
+  <a class="brand" href="index.html" title="返回拾趣总览" aria-label="返回拾趣总览"><span class="brand-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></a>
+  <span class="page-title">监测服务日志</span>
   <div class="head-right">
-    <a class="btn" href="index.html" aria-label="返回总览"><span class="label">← 返回总览</span><span class="mini" aria-hidden="true">←</span></a>
     <button class="btn primary" id="reloadBtn" type="button" title="重新读取历史与最新快照" aria-label="刷新"><span class="label">↻ 刷新</span><span class="mini" aria-hidden="true">↻</span></button>
     <a class="btn" href="data/latest.json" target="_blank" rel="noopener" aria-label="原始 JSON"><span class="label">原始 JSON</span><span class="mini" aria-hidden="true">{ }</span></a>
   </div>
@@ -184,15 +191,13 @@
     </table>
   </div>
 
-  <div class="note"><b>口径说明：</b>分母固定为 13 项（地址文件 2 + 隧道端点 4 + 页面入口 5 + 相册媒体 2）；签到 NAS 端与验证码工具不占分母，只在青龙任务里旁路体现。其中「相册展示-媒体清单与门禁」「相册展示-带票取图(缩略图/源图/封面)」是 2026-12-02 新增的<b>真取图</b>两项——用一次性体检票 GET 真实媒体路径，校验 200 + <code>image/*</code> + 体积，并反验无票取图必须 401；此前 11 项全是端点状态码，媒体层挂了也照样满分。列表里带「手动」徽标的是在总览页点「写入监测日志」写进来的记录，与定时快照同口径、同一份历史；本页不会重新探测。<b>历史早于 2026-12-02 的记录写的是 11 项、早于 2026-11-26 的是 10 项</b>（当时「回形针游戏-入口」「相册媒体」还没纳入），属正常差异，不是漏测。</div>
-
   <details>
     <summary>查看当前选中记录的原始 JSON（排障用）</summary>
     <pre id="rawJson">加载中…</pre>
   </details>
 </main>
 
-<footer class="site-footer"><span data-build>v1.6 · 2026-11-27 11:50</span></footer>
+<footer class="site-footer"><span data-build>v1.25 · 2026-12-15 10:40</span></footer>
 
 <script>
 (function(){
