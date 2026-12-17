@@ -6,7 +6,7 @@
 <title>签到运行概览 · WorkBuddy 加油站</title>
 <style>
 /* ============ 设计说明 ============
-   demo v2：按真实日志重构。分账号卡片只留连续签到天数（唯一权威字段）
+   demo v3：v2 基础上整体收紧留白、账号卡改紧凑两行布局（信息字段不变）。按真实日志重构。分账号卡片只留连续签到天数（唯一权威字段）
    与最近执行时间，保留按天折叠的最近运行明细用于失败排查。
    只展示接口真实返回的字段：无积分、无成功率（接口不返回或派生值不准）。
    数据源：NAS 青龙 cron#4 真实日志，每天定时聚合（账号只露尾 4 位，无凭据）。 */
@@ -18,46 +18,46 @@
   --bg:#f5f6f8; --card:#fff; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-body{margin:0;padding:32px 20px;background:var(--bg);color:var(--ink);
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--ink);
   font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
-.wrap{max-width:1040px;margin:0 auto}
-h1{font-size:21px;margin:0 0 4px;letter-spacing:-.01em}
-.sub{color:var(--muted);font-size:12.5px;margin-bottom:20px}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:12px;margin-bottom:14px}
 .sub .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);
   margin-right:6px;vertical-align:middle;box-shadow:0 0 0 3px var(--ok-bg)}
-.stamp{font-size:11.5px;color:var(--faint);margin:-8px 0 14px}
-.overview{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-.ov{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 14px;
-  font-size:12px;color:var(--muted)}
+.stamp{font-size:11px;color:var(--faint);margin:-6px 0 10px}
+.overview{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.ov{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;
+  font-size:11.5px;color:var(--muted)}
 .ov b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;margin-left:5px}
-.sec-h{font-size:13.5px;margin:0 0 11px;display:flex;align-items:center;gap:8px;font-weight:600}
+.sec-h{font-size:12.5px;margin:0 0 9px;display:flex;align-items:center;gap:8px;font-weight:600}
 .sec-h .bar{width:3px;height:14px;background:var(--accent);border-radius:2px}
 .sec-h .hint{font-weight:400;color:var(--faint);font-size:11.5px;margin-left:2px}
 /* 分账号卡片 */
-.accounts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:24px}
-.acct{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.accounts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+.acct{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .acct-top{display:flex;align-items:center;justify-content:space-between;
-  padding:14px 18px;border-bottom:1px solid var(--line2)}
-.acct-name{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600}
-.acct-idx{width:24px;height:24px;border-radius:6px;background:var(--accent-soft);color:var(--accent);
-  font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700}
-.tail{font:11.5px var(--mono);color:var(--muted);background:#f1f2f4;padding:2px 7px;border-radius:4px}
-.st-ok{font-size:11px;color:var(--ok);background:var(--ok-bg);border:1px solid #c9e8d4;
-  padding:2px 8px;border-radius:20px}
-.st-bad{font-size:11px;color:var(--fail);background:var(--fail-bg);border:1px solid #f3c3c9;
-  padding:2px 8px;border-radius:20px}
-.metrics{display:grid;grid-template-columns:1fr}
-.metric{padding:16px 18px}
-.metric .k{font-size:11px;color:var(--muted);margin-bottom:3px}
-.metric .v{font-size:25px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
-.metric .v small{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:2px}
-.acct-note{padding:0 18px 13px;font-size:11px;color:var(--faint)}
+  padding:10px 14px;border-bottom:1px solid var(--line2)}
+.acct-name{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.acct-idx{width:22px;height:22px;border-radius:6px;background:var(--accent-soft);color:var(--accent);
+  font-size:11.5px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.tail{font:11px var(--mono);color:var(--muted);background:#f1f2f4;padding:2px 6px;border-radius:4px}
+.st-ok{font-size:10.5px;color:var(--ok);background:var(--ok-bg);border:1px solid #c9e8d4;
+  padding:2px 7px;border-radius:20px}
+.st-bad{font-size:10.5px;color:var(--fail);background:var(--fail-bg);border:1px solid #f3c3c9;
+  padding:2px 7px;border-radius:20px}
+.metrics{display:block}
+.metric{padding:11px 14px;display:flex;align-items:baseline;gap:9px}
+.metric .k{font-size:11px;color:var(--muted);margin-bottom:0}
+.metric .v{font-size:21px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.metric .v small{font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}
+.acct-note{padding:0 14px 10px;font-size:10.5px;color:var(--faint)}
 /* 明细 */
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:12px}
 table{width:100%;border-collapse:collapse}
-th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:500;
-  padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:8px 10px;border-bottom:1px solid var(--line2);font-size:12.5px}
+th{text-align:left;font-size:11px;color:var(--muted);font-weight:500;
+  padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 9px;border-bottom:1px solid var(--line2);font-size:12px}
 tr:last-child td{border-bottom:0}
 tbody tr:hover td{background:#fcfcfd}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -72,24 +72,24 @@ tbody tr:hover td{background:#fcfcfd}
 .b-net{background:var(--net-bg);color:var(--net);border-color:#e2e4e8}
 .muted{color:var(--faint)}
 .day-head{cursor:pointer;user-select:none}
-.day-head td{background:#f7f8fa;font-weight:600;font-size:12.5px;color:#30343a;padding:10px}
+.day-head td{background:#f7f8fa;font-weight:600;font-size:12px;color:#30343a;padding:8px}
 .day-head:hover td{background:#eff1f4}
 .day-arrow{display:inline-block;width:15px;color:var(--faint);font-size:11px}
-.day-count{font-weight:400;color:var(--faint);font-size:11.5px;margin-left:6px}
-.day-fail{font-weight:400;color:var(--fail);font-size:11.5px;margin-left:8px}
+.day-count{font-weight:400;color:var(--faint);font-size:11px;margin-left:6px}
+.day-fail{font-weight:400;color:var(--fail);font-size:11px;margin-left:8px}
 .failed-row td{background:#fffafb}
-.foot{color:var(--faint);font-size:11.5px;margin-top:20px;line-height:1.9}
-.foot code{background:#eef0f3;padding:1px 5px;border-radius:3px;font-size:11px}
-.page-foot{margin:24px 0 6px;padding-top:13px;border-top:1px solid var(--line);
-  color:var(--faint);font-size:11px;text-align:center}
+.foot{color:var(--faint);font-size:11px;margin-top:14px;line-height:1.75}
+.foot code{background:#eef0f3;padding:1px 5px;border-radius:3px;font-size:10.5px}
+.page-foot{margin:16px 0 6px;padding-top:10px;border-top:1px solid var(--line);
+  color:var(--faint);font-size:10.5px;text-align:center}
 .page-foot [data-build]{font-family:var(--mono);letter-spacing:.02em}
 @media (max-width:700px){
   html,body{overflow-x:hidden;max-width:100%}
-  body{padding:18px 12px}
-  h1{font-size:18px}
-  .accounts{grid-template-columns:1fr;gap:12px}
-  .metric{padding:13px 12px}
-  .metric .v{font-size:21px}
+  body{padding:16px 12px}
+  h1{font-size:17px}
+  .accounts{grid-template-columns:1fr;gap:10px}
+  .metric{padding:10px 12px}
+  .metric .v{font-size:19px}
   .card{padding:12px}
   table,tbody,tr,td{display:block;width:auto}
   thead{display:none}
@@ -125,7 +125,7 @@ tbody tr:hover td{background:#fcfcfd}
     凭证失效＝REFRESH_FAIL／NO_TOKEN；接口异常＝CHECKIN_FAIL／EXCEPTION；网络不可达＝NETWORK_FAIL。
   </div>
 </div>
-<footer class="page-foot"><span data-build>demo v2 · 2026-12-17 14:16</span></footer>
+<footer class="page-foot"><span data-build>demo v3 · 2026-12-17 14:38</span></footer>
 
 <script>
 // ===== 真实日志数据（NAS 青龙 cron#4，14 天；由 checkin_real.json 注入）=====
