@@ -48,7 +48,6 @@ PAGES = {
 # 折叠区新增/删除卡片时，同步改这里（三份脚本 + 页面端四处对齐）。
 FUN_SITES = {
     '江山时序': 'https://deanchen.me/jiangshan-map/?lang=zh',
-    'three.js 官方样例': 'https://threejs.org/examples/',
     # neal.fun 由 Cloudflare 保护，Python urllib 探测拿到 403（浏览器 fetch 正常 200）。
     # 该项转红属指纹拦截，非站点失效；如需监测绿改指向 sandboxels.r74n.com（作者官方源，200）。
     'Sandboxels': 'https://neal.fun/sandboxels/',
