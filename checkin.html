@@ -6,7 +6,7 @@
 <title>签到运行概览 · WorkBuddy 加油站</title>
 <style>
 /* ============ 设计说明 ============
-   demo v3：v2 基础上整体收紧留白、账号卡改紧凑两行布局（信息字段不变）。按真实日志重构。分账号卡片只留连续签到天数（唯一权威字段）
+   demo v4：账号区改为横向行表（每账号一行、账号增多自动加行），移动端转 2×2 小块。按真实日志重构。分账号只留连续签到天数（唯一权威字段）
    与最近执行时间，保留按天折叠的最近运行明细用于失败排查。
    只展示接口真实返回的字段：无积分、无成功率（接口不返回或派生值不准）。
    数据源：NAS 青龙 cron#4 真实日志，每天定时聚合（账号只露尾 4 位，无凭据）。 */
@@ -33,25 +33,26 @@ h1{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
 .sec-h{font-size:12.5px;margin:0 0 9px;display:flex;align-items:center;gap:8px;font-weight:600}
 .sec-h .bar{width:3px;height:14px;background:var(--accent);border-radius:2px}
 .sec-h .hint{font-weight:400;color:var(--faint);font-size:11.5px;margin-left:2px}
-/* 分账号卡片 */
-.accounts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
-.acct{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.acct-top{display:flex;align-items:center;justify-content:space-between;
-  padding:10px 14px;border-bottom:1px solid var(--line2)}
-.acct-name{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+/* 分账号关键数据：横向行表（账号多了直接加行，无卡片内空白） */
+.accounts{background:var(--card);border:1px solid var(--line);border-radius:9px;
+  padding:2px 14px;margin-bottom:16px}
+.acct-tbl{width:100%;border-collapse:collapse}
+.acct-tbl th{font-size:10.5px;color:var(--faint);font-weight:500;
+  padding:8px 8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}
+.acct-tbl td{padding:9px 8px;font-size:12.5px;border-bottom:1px solid var(--line2)}
+.acct-tbl tbody tr:last-child td{border-bottom:0}
+.acct-tbl tbody tr:hover td{background:#fcfcfd}
+.acct-name{display:inline-flex;align-items:center;gap:7px;font-weight:600}
 .acct-idx{width:22px;height:22px;border-radius:6px;background:var(--accent-soft);color:var(--accent);
-  font-size:11.5px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
 .tail{font:11px var(--mono);color:var(--muted);background:#f1f2f4;padding:2px 6px;border-radius:4px}
+.streak-num{font-size:19px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.streak-num small{font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}
 .st-ok{font-size:10.5px;color:var(--ok);background:var(--ok-bg);border:1px solid #c9e8d4;
-  padding:2px 7px;border-radius:20px}
+  padding:2px 7px;border-radius:20px;white-space:nowrap}
 .st-bad{font-size:10.5px;color:var(--fail);background:var(--fail-bg);border:1px solid #f3c3c9;
-  padding:2px 7px;border-radius:20px}
-.metrics{display:block}
-.metric{padding:11px 14px;display:flex;align-items:baseline;gap:9px}
-.metric .k{font-size:11px;color:var(--muted);margin-bottom:0}
-.metric .v{font-size:21px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
-.metric .v small{font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}
-.acct-note{padding:0 14px 10px;font-size:10.5px;color:var(--faint)}
+  padding:2px 7px;border-radius:20px;white-space:nowrap}
+.last-cell{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* 明细 */
 .card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:12px}
 table{width:100%;border-collapse:collapse}
@@ -87,10 +88,8 @@ tbody tr:hover td{background:#fcfcfd}
   html,body{overflow-x:hidden;max-width:100%}
   body{padding:16px 12px}
   h1{font-size:17px}
-  .accounts{grid-template-columns:1fr;gap:10px}
-  .metric{padding:10px 12px}
-  .metric .v{font-size:19px}
   .card{padding:12px}
+  /* 最近运行明细表：转卡片式 */
   table,tbody,tr,td{display:block;width:auto}
   thead{display:none}
   tr{border-bottom:1px solid var(--line2);padding:8px 0}
@@ -98,6 +97,19 @@ tbody tr:hover td{background:#fcfcfd}
   td:first-child{color:var(--muted);font-size:11.5px}
   .num{text-align:left;display:inline-block;margin-right:12px}
   .day-head td{padding:10px 0;font-size:12.5px}
+  /* 分账号表：每账号一个 2×2 小块（置于全局表格规则之后，避免被覆盖） */
+  .accounts{padding:4px 12px}
+  .acct-tbl,.acct-tbl tbody{display:block;width:auto}
+  .acct-tbl thead{display:none}
+  .acct-tbl tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;
+    padding:10px 0;border-bottom:1px solid var(--line2)}
+  .acct-tbl tbody tr:last-child{border-bottom:0}
+  .acct-tbl td{display:flex;align-items:center;padding:0;font-size:12px;border:0;
+    color:var(--ink)}
+  .acct-tbl td::before{content:attr(data-k);font-size:10px;color:var(--faint);
+    margin-right:7px;white-space:nowrap}
+  .acct-tbl td:nth-child(1),.acct-tbl td:nth-child(3){justify-content:flex-start}
+  .acct-tbl td:nth-child(4){justify-content:flex-end}
 }
 </style>
 </head>
@@ -111,7 +123,7 @@ tbody tr:hover td{background:#fcfcfd}
   <div class="overview" id="overview"></div>
 
   <h2 class="sec-h"><span class="bar"></span>分账号关键数据<span class="hint">连续签到天数（接口 streak_days 权威口径）</span></h2>
-  <div class="accounts" id="accounts"><div class="muted" style="grid-column:1/-1">正在加载数据…</div></div>
+  <div class="accounts" id="accounts"><div class="muted" style="padding:8px 0">正在加载数据…</div></div>
 
   <h2 class="sec-h"><span class="bar"></span>最近运行<span class="hint">按天折叠 · 失败记录标红，点日期展开</span></h2>
   <div class="card"><div id="list"><div class="muted">加载中…</div></div></div>
@@ -125,7 +137,7 @@ tbody tr:hover td{background:#fcfcfd}
     凭证失效＝REFRESH_FAIL／NO_TOKEN；接口异常＝CHECKIN_FAIL／EXCEPTION；网络不可达＝NETWORK_FAIL。
   </div>
 </div>
-<footer class="page-foot"><span data-build>demo v3 · 2026-12-17 14:38</span></footer>
+<footer class="page-foot"><span data-build>demo v4 · 2026-12-17 15:28</span></footer>
 
 <script>
 // ===== 真实日志数据（NAS 青龙 cron#4，14 天；由 checkin_real.json 注入）=====
@@ -204,32 +216,35 @@ const ov=document.getElementById('overview');
   const b=el('b',null,v);d.appendChild(b);ov.appendChild(d);
 });
 
-// 分账号卡片
+// 分账号关键数据：每个账号一行，横向铺开；账号增多自动加行
 const box=document.getElementById('accounts');
+const at=el('table','acct-tbl'),ath=el('thead'),ahr=el('tr');
+['账号','连续签到','运行状态','最近执行'].forEach(h=>ahr.appendChild(el('th',null,h)));
+ath.appendChild(ahr);at.appendChild(ath);
+const atb=el('tbody');
 listAccts.forEach(a=>{
-  const card=el('div','acct');
-  const top=el('div','acct-top');
-  const name=el('div','acct-name');
+  const tr=el('tr');
+  // 账号：序号 + 尾号
+  const c1=el('td');const name=el('div','acct-name');
   name.appendChild(el('span','acct-idx','A'+a.n));
   name.appendChild(el('span','tail','尾号 '+a.tail));
-  top.appendChild(name);
+  c1.appendChild(name);
+  c1.setAttribute('data-k','账号');tr.appendChild(c1);
+  // 连续签到
+  const c2=el('td');const sv=el('span','streak-num',String(a.streak));
+  sv.appendChild(el('small',null,' 天'));c2.appendChild(sv);
+  c2.setAttribute('data-k','连续签到');tr.appendChild(c2);
   // 运行状态看最近一次：最近成功→运行正常；最近失败→连续失败次数
   const lastOk=!!STATUS[a.lastStatus];
-  top.appendChild(el('span',lastOk?'st-ok':'st-bad',
+  const c3=el('td');c3.appendChild(el('span',lastOk?'st-ok':'st-bad',
     lastOk?'运行正常':a.failStreak+' 次失败'));
-  card.appendChild(top);
-
-  const m=el('div','metrics');
-  const mk=(k,v,unit)=>{
-    const d=el('div','metric');d.appendChild(el('div','k',k));
-    const val=el('div','v',String(v));
-    val.appendChild(el('small',null,unit));d.appendChild(val);return d;
-  };
-  m.appendChild(mk('连续签到',a.streak,' 天'));
-  card.appendChild(m);
-  card.appendChild(el('div','acct-note',`最近执行 ${a.lastDate} ${a.lastTime}`));
-  box.appendChild(card);
+  c3.setAttribute('data-k','运行状态');tr.appendChild(c3);
+  // 最近执行
+  const c4=el('td','last-cell',`${a.lastDate} ${a.lastTime}`);
+  c4.setAttribute('data-k','最近执行');tr.appendChild(c4);
+  atb.appendChild(tr);
 });
+at.appendChild(atb);box.innerHTML='';box.appendChild(at);
 
 // 最近运行明细（按天分组，折叠）
 const host=document.getElementById('list');
