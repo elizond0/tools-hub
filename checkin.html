@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>签到运行概览 · WorkBuddy 加油站</title>
+<style>
+/* ============ 设计说明 ============
+   demo v2：按真实日志重构。去掉连续天数趋势图，改为分账号关键数据
+   （连续签到天数 / 本次签到积分），保留按天折叠的最近运行明细用于失败排查。
+   只展示接口真实返回的字段：无累计积分、无成功率（接口不返回，派生值不准）。
+   数据源：NAS 青龙 cron#4 真实日志 14 天（账号只露尾 4 位，无凭据）。 */
+:root{
+  --accent:#c8102e; --accent-soft:#fdecef; --ok:#1a7f42; --ok-bg:#e9f6ee;
+  --done:#1d5fbf; --done-bg:#e8f1fb; --warn:#8a6410; --warn-bg:#fff8e6;
+  --fail:#c8102e; --fail-bg:#fdecee; --net:#5b6472; --net-bg:#eef0f3;
+  --ink:#16181c; --muted:#71767e; --faint:#9aa0a8; --line:#e6e8eb; --line2:#f0f1f3;
+  --bg:#f5f6f8; --card:#fff; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px;background:var(--bg);color:var(--ink);
+  font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-size:21px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:12.5px;margin-bottom:20px}
+.sub .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);
+  margin-right:6px;vertical-align:middle;box-shadow:0 0 0 3px var(--ok-bg)}
+.stamp{font-size:11.5px;color:var(--faint);margin:-8px 0 14px}
+.overview{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.ov{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 14px;
+  font-size:12px;color:var(--muted)}
+.ov b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;margin-left:5px}
+.sec-h{font-size:13.5px;margin:0 0 11px;display:flex;align-items:center;gap:8px;font-weight:600}
+.sec-h .bar{width:3px;height:14px;background:var(--accent);border-radius:2px}
+.sec-h .hint{font-weight:400;color:var(--faint);font-size:11.5px;margin-left:2px}
+/* 分账号卡片 */
+.accounts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:24px}
+.acct{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.acct-top{display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;border-bottom:1px solid var(--line2)}
+.acct-name{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600}
+.acct-idx{width:24px;height:24px;border-radius:6px;background:var(--accent-soft);color:var(--accent);
+  font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.tail{font:11.5px var(--mono);color:var(--muted);background:#f1f2f4;padding:2px 7px;border-radius:4px}
+.st-ok{font-size:11px;color:var(--ok);background:var(--ok-bg);border:1px solid #c9e8d4;
+  padding:2px 8px;border-radius:20px}
+.st-bad{font-size:11px;color:var(--fail);background:var(--fail-bg);border:1px solid #f3c3c9;
+  padding:2px 8px;border-radius:20px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr)}
+.metric{padding:16px 18px;border-right:1px solid var(--line2)}
+.metric:last-child{border-right:0}
+.metric .k{font-size:11px;color:var(--muted);margin-bottom:3px}
+.metric .v{font-size:25px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.metric .v small{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:2px}
+.acct-note{padding:0 18px 13px;font-size:11px;color:var(--faint)}
+/* 明细 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:500;
+  padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line2);font-size:12.5px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fcfcfd}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (min-width:701px){
+  thead th:not(:last-child), tr.day-detail td:not(:last-child){border-right:1px solid #e3e6ea}
+}
+.badge{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11px;border:1px solid;white-space:nowrap}
+.b-ok{background:var(--ok-bg);color:var(--ok);border-color:#c9e8d4}
+.b-done{background:var(--done-bg);color:var(--done);border-color:#c8dbf2}
+.b-fail{background:var(--fail-bg);color:var(--fail);border-color:#f3c3c9}
+.b-warn{background:var(--warn-bg);color:var(--warn);border-color:#f3e2b8}
+.b-net{background:var(--net-bg);color:var(--net);border-color:#e2e4e8}
+.muted{color:var(--faint)}
+.day-head{cursor:pointer;user-select:none}
+.day-head td{background:#f7f8fa;font-weight:600;font-size:12.5px;color:#30343a;padding:10px}
+.day-head:hover td{background:#eff1f4}
+.day-arrow{display:inline-block;width:15px;color:var(--faint);font-size:11px}
+.day-count{font-weight:400;color:var(--faint);font-size:11.5px;margin-left:6px}
+.day-fail{font-weight:400;color:var(--fail);font-size:11.5px;margin-left:8px}
+.failed-row td{background:#fffafb}
+.foot{color:var(--faint);font-size:11.5px;margin-top:20px;line-height:1.9}
+.foot code{background:#eef0f3;padding:1px 5px;border-radius:3px;font-size:11px}
+.page-foot{margin:24px 0 6px;padding-top:13px;border-top:1px solid var(--line);
+  color:var(--faint);font-size:11px;text-align:center}
+.page-foot [data-build]{font-family:var(--mono);letter-spacing:.02em}
+@media (max-width:700px){
+  html,body{overflow-x:hidden;max-width:100%}
+  body{padding:18px 12px}
+  h1{font-size:18px}
+  .accounts{grid-template-columns:1fr;gap:12px}
+  .metric{padding:13px 12px}
+  .metric .v{font-size:21px}
+  .card{padding:12px}
+  table,tbody,tr,td{display:block;width:auto}
+  thead{display:none}
+  tr{border-bottom:1px solid var(--line2);padding:8px 0}
+  td{border:0;padding:1px 0;font-size:12.5px}
+  td:first-child{color:var(--muted);font-size:11.5px}
+  .num{text-align:left;display:inline-block;margin-right:12px}
+  .day-head td{padding:10px 0;font-size:12.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>签到运行概览</h1>
+  <div class="sub"><span class="live"></span>WorkBuddy「Buddy 加油站」双账号签到 ·
+    数据源：NAS 青龙调度（cron #4）真实执行日志</div>
+
+  <div id="stamp" class="stamp">正在加载数据…</div>
+  <div class="overview" id="overview"></div>
+
+  <h2 class="sec-h"><span class="bar"></span>分账号关键数据<span class="hint">仅展示接口真实返回的字段 · 连续签到天数 / 本次签到积分</span></h2>
+  <div class="accounts" id="accounts"></div>
+
+  <h2 class="sec-h"><span class="bar"></span>最近运行<span class="hint">按天折叠 · 失败记录标红，点日期展开</span></h2>
+  <div class="card"><div id="list"><div class="muted">加载中…</div></div></div>
+
+  <div class="foot">
+    本页面运行时读取 <code>data/checkin.json</code>（青龙定时聚合签到日志后写入），fetch 失败自动回退内联快照。<br>
+    数据取自 <code>/ql/data/log/scripts_checkin_v2/</code> 最近 14 份真实执行日志（覆盖 12-05～12-15 共 11 个日期，其中 12-09/10/11 各补跑一次）；账号仅显示尾 4 位（令牌轮换会改尾号，按账号序号归并，故历史尾号有变化）。<br>
+    口径（只展示接口真实返回的字段）：<b>连续天数</b>＝状态接口 <code>streak_days</code>（权威）；
+    <b>本次积分</b>＝签到/状态接口返回的 <code>credit</code>（单次值，最近一次成功签到 +100 分）。接口不返回「累计积分」字段，页面不展示累计值，避免按次数推算造成失真。<br>
+    运行状态看<b>最近一次</b>执行：最近一次成功则显示「运行正常」，最近一次失败则显示失败次数。
+    状态：本次签到成功＝CHECKIN_OK；今日已完成＝ALREADY_DONE（幂等跳过，不算失败）；
+    凭证失效＝REFRESH_FAIL／NO_TOKEN；接口异常＝CHECKIN_FAIL／EXCEPTION；网络不可达＝NETWORK_FAIL。
+  </div>
+</div>
+<footer class="page-foot"><span data-build>demo v2 · 2026-12-17 09:14</span></footer>
+
+<script>
+// ===== 真实日志数据（NAS 青龙 cron#4，14 天；由 checkin_real.json 注入）=====
+// 每条 = 一次任务执行：d=日期 t=时间 dur=耗时(秒) acc=各账号结果
+// a.code=状态码 a.tail=账号尾4位 a.gain=本次积分(null=未新增) a.streak=连续天数
+let REAL_LOGS = [{"d":"2026-12-15","t":"03:45","dur":403,"acc":[{"n":"1","tail":"ZQMg","code":"CHECKIN_OK","gain":100,"streak":64},{"n":"2","tail":"AT3Q","code":"CHECKIN_OK","gain":100,"streak":33}]},{"d":"2026-12-14","t":"03:45","dur":409,"acc":[{"n":"1","tail":"ZQMg","code":"CHECKIN_OK","gain":100,"streak":63},{"n":"2","tail":"AT3Q","code":"CHECKIN_OK","gain":100,"streak":32}]},{"d":"2026-12-13","t":"03:45","dur":417,"acc":[{"n":"1","tail":"ZQMg","code":"CHECKIN_OK","gain":100,"streak":62},{"n":"2","tail":"AT3Q","code":"CHECKIN_OK","gain":100,"streak":31}]},{"d":"2026-12-12","t":"03:45","dur":448,"acc":[{"n":"1","tail":"ZQMg","code":"CHECKIN_OK","gain":100,"streak":61},{"n":"2","tail":"AT3Q","code":"CHECKIN_OK","gain":100,"streak":30}]},{"d":"2026-12-11","t":"23:14","dur":91,"acc":[{"n":"1","tail":"ZQMg","code":"ALREADY_DONE","gain":null,"streak":61},{"n":"2","tail":"AT3Q","code":"ALREADY_DONE","gain":null,"streak":30}]},{"d":"2026-12-11","t":"03:45","dur":355,"acc":[{"n":"1","tail":"ZQMg","code":"CHECKIN_OK","gain":100,"streak":61},{"n":"2","tail":"cNlQ","code":"CHECKIN_OK","gain":100,"streak":30}]},{"d":"2026-12-10","t":"18:55","dur":300,"acc":[{"n":"1","tail":"ZQMg","code":"ALREADY_DONE","gain":null,"streak":60},{"n":"2","tail":"cNlQ","code":"ALREADY_DONE","gain":null,"streak":29}]},{"d":"2026-12-10","t":"03:45","dur":192,"acc":[{"n":"1","tail":"ZQMg","code":"REFRESH_FAIL","gain":null,"streak":null},{"n":"2","tail":"cNlQ","code":"ALREADY_DONE","gain":null,"streak":29}]},{"d":"2026-12-09","t":"23:02","dur":573,"acc":[{"n":"1","tail":"ZQMg","code":"CHECKIN_OK","gain":100,"streak":59},{"n":"2","tail":"cNlQ","code":"ALREADY_DONE","gain":null,"streak":28}]},{"d":"2026-12-09","t":"03:45","dur":543,"acc":[{"n":"1","tail":"mLcg","code":"REFRESH_FAIL","gain":null,"streak":null},{"n":"2","tail":"cNlQ","code":"CHECKIN_OK","gain":100,"streak":28}]},{"d":"2026-12-08","t":"03:45","dur":342,"acc":[{"n":"1","tail":"mLcg","code":"CHECKIN_OK","gain":100,"streak":58},{"n":"2","tail":"cNlQ","code":"CHECKIN_OK","gain":100,"streak":27}]},{"d":"2026-12-07","t":"03:45","dur":554,"acc":[{"n":"1","tail":"mLcg","code":"CHECKIN_OK","gain":100,"streak":57},{"n":"2","tail":"cNlQ","code":"CHECKIN_OK","gain":100,"streak":26}]},{"d":"2026-12-06","t":"03:45","dur":415,"acc":[{"n":"1","tail":"mLcg","code":"CHECKIN_OK","gain":100,"streak":56},{"n":"2","tail":"cNlQ","code":"CHECKIN_OK","gain":100,"streak":25}]},{"d":"2026-12-05","t":"03:45","dur":81,"acc":[{"n":"1","tail":"mLcg","code":"ALREADY_DONE","gain":null,"streak":55},{"n":"2","tail":"cNlQ","code":"ALREADY_DONE","gain":null,"streak":24}]}];   // 内联兜底：fetch 失败时使用
+let DATA_UPDATED = "离线快照";
+
+const STATUS = {
+  CHECKIN_OK:1, ALREADY_DONE:1, REFRESH_FAIL:0, NO_TOKEN:0, CHECKIN_FAIL:0,
+  NETWORK_FAIL:0, EXCEPTION:0, NO_RT:0, CRED_BROKEN:0
+};
+const LABEL = {
+  CHECKIN_OK:['b-ok','本次签到成功'],
+  ALREADY_DONE:['b-done','今日已完成'],
+  REFRESH_FAIL:['b-warn','凭证已失效'],
+  NO_TOKEN:['b-warn','令牌失败'],
+  CHECKIN_FAIL:['b-fail','接口异常'],
+  EXCEPTION:['b-fail','脚本异常'],
+  NO_RT:['b-fail','未配置凭证'],
+  CRED_BROKEN:['b-warn','凭据被改写'],
+  NETWORK_FAIL:['b-net','网络不可达']
+};
+const FAIL_TXT = {
+  REFRESH_FAIL:'登录凭证已失效，需更新 WB_RTS',
+  NO_TOKEN:'换取访问令牌失败',
+  CHECKIN_FAIL:'签到接口返回异常',
+  EXCEPTION:'脚本执行异常',
+  NO_RT:'未配置任何账号凭证',
+  CRED_BROKEN:'凭据文件中的令牌已被改写',
+  NETWORK_FAIL:'签到接口不可达'
+};
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
+
+function render(){
+  document.getElementById("overview").innerHTML="";
+  document.getElementById("accounts").innerHTML="";
+// 展平为“账号-次”记录（REAL_LOGS 已按日期倒序 → flat 第一条即最新）
+const flat=[];
+REAL_LOGS.forEach(g=>g.acc.forEach(a=>{
+  if(!(a.code in STATUS))return;
+  flat.push({date:g.d,time:g.t,n:a.n,tail:a.tail,status:a.code,gain:a.gain,streak:a.streak,dur:g.dur});
+}));
+
+// 按账号序号归并（令牌轮换导致尾号变化，以最新一条为准）
+const accts=new Map();
+flat.forEach(r=>{
+  const k='A'+r.n;
+  if(!accts.has(k))accts.set(k,{n:r.n,tail:null,total:0,ok:0,fail:0,lastCredit:null,streak:0,
+    lastStatus:null,lastDate:null,lastTime:null,failStreak:0,streakOpen:true,seen:false});
+  const a=accts.get(k);
+  if(a.tail===null)a.tail=r.tail;
+  if(a.lastDate===null){a.lastDate=r.date;a.lastTime=r.time;}
+  // flat 按日期倒序（最新在前）：第一条即最近一次执行
+  const isFail=!STATUS[r.status];
+  if(!a.seen){
+    a.seen=true; a.lastStatus=r.status;
+    if(isFail)a.failStreak=1; else a.streakOpen=false;
+  }else if(a.streakOpen){
+    if(isFail)a.failStreak++; else a.streakOpen=false;
+  }
+  a.total++;
+  if(STATUS[r.status])a.ok++;else a.fail++;
+  // 本次积分 = 最近一次成功签到返回的 credit（单次值，非累计）
+  if(a.lastCredit===null && r.status==='CHECKIN_OK' && r.gain!=null) a.lastCredit=r.gain;
+  a.streak=Math.max(a.streak,r.streak||0);
+});
+const listAccts=[...accts.values()].sort((x,y)=>x.n-y.n);
+const totalRun=listAccts.reduce((s,a)=>s+a.total,0);
+const dayCount=new Set(REAL_LOGS.map(g=>g.d)).size;
+const lastLog=REAL_LOGS[0];
+
+// 概览条
+const ov=document.getElementById('overview');
+[['账号数',listAccts.length+' 个'],['覆盖日期',dayCount+' 天'],['账号签到',totalRun+' 次'],
+ ['最近执行',lastLog.d+' '+lastLog.t]].forEach(([k,v])=>{
+  const d=el('div','ov');d.appendChild(document.createTextNode(k));
+  const b=el('b',null,v);d.appendChild(b);ov.appendChild(d);
+});
+
+// 分账号卡片
+const box=document.getElementById('accounts');
+listAccts.forEach(a=>{
+  const card=el('div','acct');
+  const top=el('div','acct-top');
+  const name=el('div','acct-name');
+  name.appendChild(el('span','acct-idx','A'+a.n));
+  name.appendChild(document.createTextNode('账号 '+a.n));
+  name.appendChild(el('span','tail','尾号 '+a.tail));
+  top.appendChild(name);
+  // 运行状态看最近一次：最近成功→运行正常；最近失败→连续失败次数
+  const lastOk=!!STATUS[a.lastStatus];
+  top.appendChild(el('span',lastOk?'st-ok':'st-bad',
+    lastOk?'运行正常':a.failStreak+' 次失败'));
+  card.appendChild(top);
+
+  const m=el('div','metrics');
+  const mk=(k,v,unit)=>{
+    const d=el('div','metric');d.appendChild(el('div','k',k));
+    const val=el('div','v',String(v));
+    val.appendChild(el('small',null,unit));d.appendChild(val);return d;
+  };
+  m.appendChild(mk('连续签到',a.streak,' 天'));
+  m.appendChild(mk('本次积分',a.lastCredit!=null?a.lastCredit:'—',' 分'));
+  card.appendChild(m);
+  card.appendChild(el('div','acct-note',`最近执行 ${a.lastDate} ${a.lastTime} · 近 ${dayCount} 个执行日`));
+  box.appendChild(card);
+});
+
+// 最近运行明细（按天分组，折叠）
+const host=document.getElementById('list');
+const table=el('table'),thead=el('thead'),hr=el('tr');
+[['时间',null],['账号',null],['状态',null],['积分','num'],['连续','num'],['明细',null]]
+  .forEach(([h,c])=>hr.appendChild(el('th',c,h)));
+thead.appendChild(hr);table.appendChild(thead);
+const tbody=el('tbody');
+REAL_LOGS.forEach((g,gi)=>{
+  const head=el('tr','day-head');
+  head.setAttribute('tabindex','0');head.setAttribute('role','button');
+  head.setAttribute('aria-expanded','false');
+  const td=el('td');td.colSpan=6;
+  td.appendChild(el('span','day-arrow','▸'));
+  td.appendChild(document.createTextNode(g.d+' '+g.t));
+  td.appendChild(el('span','day-count',g.acc.length+' 条'));
+  const fails=g.acc.filter(a=>!STATUS[a.code]).length;
+  if(fails)td.appendChild(el('span','day-fail',fails+' 次失败'));
+  head.appendChild(td);tbody.appendChild(head);
+
+  const detail=g.acc.map(a=>{
+    const ok=STATUS[a.code];
+    const line=el('tr','day-detail'+(ok?'':' failed-row'));
+    line.style.display='none';
+    line.appendChild(el('td',null,g.t));
+    line.appendChild(el('td',null,'账号'+a.n+' · '+a.tail));
+    const [cls,txt]=LABEL[a.code]||['b-fail',a.code];
+    const tdS=el('td');tdS.appendChild(el('span','badge '+cls,txt));line.appendChild(tdS);
+    line.appendChild(el('td','num',a.gain!=null?'+'+a.gain:'—'));
+    line.appendChild(el('td','num',a.streak!=null?a.streak+'天':'—'));
+    line.appendChild(el('td','muted',ok?(a.code==='ALREADY_DONE'?'预检已签，幂等跳过':'本次签到成功'):(FAIL_TXT[a.code]||'需处理')));
+    tbody.appendChild(line);return line;
+  });
+  const toggle=()=>{
+    const open=head.getAttribute('aria-expanded')==='true';
+    head.setAttribute('aria-expanded',open?'false':'true');
+    head.querySelector('.day-arrow').textContent=open?'▸':'▾';
+    detail.forEach(l=>l.style.display=open?'none':'');
+  };
+  head.addEventListener('click',toggle);
+  head.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+});
+table.appendChild(tbody);host.innerHTML='';host.appendChild(table);
+}
+
+async function loadData(){
+  try{
+    const r = await fetch('data/checkin.json?t=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if(!Array.isArray(j.logs) || !j.logs.length) throw new Error('empty logs');
+    REAL_LOGS = j.logs;
+    DATA_UPDATED = '数据更新于 ' + (j.updated || '—');
+  }catch(e){
+    DATA_UPDATED = '离线快照 · 数据更新失败（使用内联兜底）';
+  }
+  const stamp = document.getElementById('stamp');
+  if(stamp) stamp.textContent = DATA_UPDATED;
+}
+render();                 // 先用兜底数据出画面
+loadData().then(render);  // fetch 成功则覆盖重绘
+</script>
+</body>
+</html>
