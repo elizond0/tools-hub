@@ -6,7 +6,7 @@
 <title>签到运行概览 · WorkBuddy 加油站</title>
 <style>
 /* ============ 设计说明 ============
-   demo v4：账号区改为横向行表（每账号一行、账号增多自动加行），移动端转 2×2 小块。按真实日志重构。分账号只留连续签到天数（唯一权威字段）
+   demo v5：账号区横向行表（每账号一行、账号增多自动加行）；移动端账号区与明细展开行统一为 2 列网格 + 字段名标签。按真实日志重构，分账号只留连续签到天数（唯一权威字段）
    与最近执行时间，保留按天折叠的最近运行明细用于失败排查。
    只展示接口真实返回的字段：无积分、无成功率（接口不返回或派生值不准）。
    数据源：NAS 青龙 cron#4 真实日志，每天定时聚合（账号只露尾 4 位，无凭据）。 */
@@ -105,11 +105,17 @@ tbody tr:hover td{background:#fcfcfd}
     padding:10px 0;border-bottom:1px solid var(--line2)}
   .acct-tbl tbody tr:last-child{border-bottom:0}
   .acct-tbl td{display:flex;align-items:center;padding:0;font-size:12px;border:0;
-    color:var(--ink)}
-  .acct-tbl td::before{content:attr(data-k);font-size:10px;color:var(--faint);
-    margin-right:7px;white-space:nowrap}
-  .acct-tbl td:nth-child(1),.acct-tbl td:nth-child(3){justify-content:flex-start}
-  .acct-tbl td:nth-child(4){justify-content:flex-end}
+    color:var(--ink);justify-content:flex-start}
+  /* 明细展开行：2 列网格 + 字段名，与分账号区同款 */
+  .day-detail{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:9px 0;
+    border-bottom:1px solid var(--line2)}
+  .day-detail.failed-row{background:#fffafb}
+  .day-detail td{display:flex;align-items:center;padding:0;border:0;font-size:12px;
+    color:var(--ink);justify-content:flex-start}
+  .day-detail td::before{content:attr(data-k);font-size:10px;color:var(--faint);
+    margin-right:7px;white-space:nowrap;flex:none}
+  .day-detail td.num{margin-right:0}
+  .day-detail td:last-child{grid-column:1/-1;color:var(--muted)}
 }
 </style>
 </head>
@@ -137,7 +143,7 @@ tbody tr:hover td{background:#fcfcfd}
     凭证失效＝REFRESH_FAIL／NO_TOKEN；接口异常＝CHECKIN_FAIL／EXCEPTION；网络不可达＝NETWORK_FAIL。
   </div>
 </div>
-<footer class="page-foot"><span data-build>demo v4 · 2026-12-17 15:28</span></footer>
+<footer class="page-foot"><span data-build>demo v5 · 2026-12-17 15:54</span></footer>
 
 <script>
 // ===== 真实日志数据（NAS 青龙 cron#4，14 天；由 checkin_real.json 注入）=====
@@ -269,13 +275,14 @@ REAL_LOGS.forEach((g,gi)=>{
     const ok=STATUS[a.code];
     const line=el('tr','day-detail'+(ok?'':' failed-row'));
     line.style.display='none';
-    line.appendChild(el('td',null,g.t));
-    line.appendChild(el('td',null,'账号'+a.n+' · '+a.tail));
+    const mkd=(k,txt,cls)=>{const d=el('td',cls||null,txt);d.setAttribute('data-k',k);return d;};
+    line.appendChild(mkd('时间',g.t));
+    line.appendChild(mkd('账号','账号'+a.n+' · '+a.tail));
     const [cls,txt]=LABEL[a.code]||['b-fail',a.code];
-    const tdS=el('td');tdS.appendChild(el('span','badge '+cls,txt));line.appendChild(tdS);
-    line.appendChild(el('td','num',a.gain!=null?'+'+a.gain:'—'));
-    line.appendChild(el('td','num',a.streak!=null?a.streak+'天':'—'));
-    line.appendChild(el('td','muted',ok?(a.code==='ALREADY_DONE'?'预检已签，幂等跳过':'本次签到成功'):(FAIL_TXT[a.code]||'需处理')));
+    const tdS=el('td');tdS.setAttribute('data-k','状态');tdS.appendChild(el('span','badge '+cls,txt));line.appendChild(tdS);
+    line.appendChild(mkd('积分',a.gain!=null?'+'+a.gain:'—','num'));
+    line.appendChild(mkd('连续',a.streak!=null?a.streak+'天':'—','num'));
+    line.appendChild(mkd('明细',ok?(a.code==='ALREADY_DONE'?'预检已签，幂等跳过':'本次签到成功'):(FAIL_TXT[a.code]||'需处理'),'muted'));
     tbody.appendChild(line);return line;
   });
   const toggle=()=>{
