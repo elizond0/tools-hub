@@ -53,11 +53,6 @@
   h1{font-size:clamp(26px,3.4vw,36px);line-height:1.16;margin:0 0 10px;letter-spacing:-.02em}
   .lede{color:var(--muted);font-size:14px;max-width:660px;margin:0 0 22px;line-height:1.75}
   .lede b{color:var(--fg)}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 34px}
-  .stat{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:var(--radius-md);
-    padding:14px 16px;box-shadow:var(--shadow)}
-  .stat .v{font-family:var(--font-display);font-size:25px;font-weight:700;line-height:1.1;color:var(--accent)}
-  .stat .k{color:var(--muted);font-size:11.5px;margin-top:5px}
   .group{margin:0 0 30px}
   .group-head{display:flex;align-items:baseline;gap:10px;margin:0 0 13px;flex-wrap:wrap}
   .group-head h2{font-size:17px;margin:0;letter-spacing:.01em}
@@ -115,8 +110,6 @@
     .crumb{display:none}
     .ext{padding:7px 10px;font-size:11.5px}
     main{padding:26px 16px}
-    .stats{grid-template-columns:repeat(2,1fr);gap:10px}
-    .stat .v{font-size:22px}
     .cards{grid-template-columns:1fr}
     .pcard .pd{margin-left:0}
     /* 场景表 → 卡片式，每行带字段名 */
@@ -141,13 +134,6 @@
   <span class="eyebrow"><span class="dot"></span>共用公共模块 · TOTP</span>
   <h1>验证码工具</h1>
   <p class="lede">全家自建工具共用的 <b>TOTP 动态码验证模块</b>（RFC 6238）。一枚共用密钥、六位动态码、30 秒窗口，为需要写入操作的工具提供统一门禁。<b>一把密钥、四个场景、一个消费者。</b></p>
-
-  <div class="stats">
-    <div class="stat"><div class="v">4</div><div class="k">验证场景</div></div>
-    <div class="stat"><div class="v">2</div><div class="k">接入项目</div></div>
-    <div class="stat"><div class="v">1</div><div class="k">密钥消费者进程</div></div>
-    <div class="stat"><div class="v">6238</div><div class="k">RFC 标准</div></div>
-  </div>
 
   <section class="group">
     <div class="group-head"><h2>使用它的项目</h2><span class="gcount">2</span><span class="gdesc">按项目归并的场景</span></div>
@@ -175,30 +161,26 @@
   <section class="group">
     <div class="group-head"><h2>验证场景明细</h2><span class="gcount">4</span><span class="gdesc">全站实际消费点（2026-11-25 复核）</span></div>
     <table>
-      <thead><tr><th>场景</th><th>入口</th><th>接口</th><th>认证要素</th></tr></thead>
+      <thead><tr><th>场景</th><th>入口</th><th>认证要素</th></tr></thead>
       <tbody>
         <tr>
           <td data-k="场景"><span class="num-badge">1</span><span class="scene">相册门禁换票</span></td>
           <td data-k="入口">前台页门禁浮层</td>
-          <td data-k="接口"><code>POST /api/login</code></td>
           <td data-k="认证">动态码 / 恢复码 / 管理员口令</td>
         </tr>
         <tr>
           <td data-k="场景"><span class="num-badge">2</span><span class="scene">相册后台登录</span></td>
           <td data-k="入口"><code>admin.html</code></td>
-          <td data-k="接口"><code>POST /api/auth</code></td>
           <td data-k="认证">管理员口令 + 动态码</td>
         </tr>
         <tr>
           <td data-k="场景"><span class="num-badge">3</span><span class="scene">保存并发布 / 改动日志</span></td>
           <td data-k="入口">后台按钮、日志页</td>
-          <td data-k="接口"><code>POST /api/save</code> · <code>GET /api/log</code></td>
           <td data-k="认证">票（动态码 / 管理员）或口令 + 码</td>
         </tr>
         <tr>
           <td data-k="场景"><span class="num-badge">4</span><span class="scene">什么值得买词表提交</span></td>
           <td data-k="入口">合并页 <code>words.html</code> 关注词 / 屏蔽词页签</td>
-          <td data-k="接口"><code>POST /api/login</code> → <code>POST /api/save-file</code></td>
           <td data-k="认证">动态码 / 恢复码 / 管理员口令</td>
         </tr>
       </tbody>
@@ -226,6 +208,6 @@
     <div class="note" style="margin-top:14px">完整接入手册（A0→A7）、密钥边界与轮换纪律，见验证码工具目录下的《部署必读》。本页只做使用概览，不含任何密钥或口令明文。</div>
   </section>
 </main>
-<footer class="site-footer"><span data-build>验证码工具 · v1.0 · 2026-12-17 16:15</span></footer>
+<footer class="site-footer"><span data-build>验证码工具 · v1.1 · 2026-12-17 23:14</span></footer>
 </body>
 </html>
