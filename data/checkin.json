@@ -1,1 +1,614 @@
-{"updated":"2026-12-17 09:36","logs":[{"d":"2026-12-15","t":"03:45","dur":403,"acc":[{"n":"1","tail":"ZQMg","code":"CHECKIN_OK","gain":100,"streak":64},{"n":"2","tail":"AT3Q","code":"CHECKIN_OK","gain":100,"streak":33}]},{"d":"2026-12-14","t":"03:45","dur":409,"acc":[{"n":"1","tail":"ZQMg","code":"CHECKIN_OK","gain":100,"streak":63},{"n":"2","tail":"AT3Q","code":"CHECKIN_OK","gain":100,"streak":32}]},{"d":"2026-12-13","t":"03:45","dur":417,"acc":[{"n":"1","tail":"ZQMg","code":"CHECKIN_OK","gain":100,"streak":62},{"n":"2","tail":"AT3Q","code":"CHECKIN_OK","gain":100,"streak":31}]},{"d":"2026-12-12","t":"03:45","dur":448,"acc":[{"n":"1","tail":"ZQMg","code":"CHECKIN_OK","gain":100,"streak":61},{"n":"2","tail":"AT3Q","code":"CHECKIN_OK","gain":100,"streak":30}]},{"d":"2026-12-11","t":"23:14","dur":91,"acc":[{"n":"1","tail":"ZQMg","code":"ALREADY_DONE","gain":null,"streak":61},{"n":"2","tail":"AT3Q","code":"ALREADY_DONE","gain":null,"streak":30}]},{"d":"2026-12-11","t":"03:45","dur":355,"acc":[{"n":"1","tail":"ZQMg","code":"CHECKIN_OK","gain":100,"streak":61},{"n":"2","tail":"cNlQ","code":"CHECKIN_OK","gain":100,"streak":30}]},{"d":"2026-12-10","t":"18:55","dur":300,"acc":[{"n":"1","tail":"ZQMg","code":"ALREADY_DONE","gain":null,"streak":60},{"n":"2","tail":"cNlQ","code":"ALREADY_DONE","gain":null,"streak":29}]},{"d":"2026-12-10","t":"03:45","dur":192,"acc":[{"n":"1","tail":"ZQMg","code":"REFRESH_FAIL","gain":null,"streak":null},{"n":"2","tail":"cNlQ","code":"ALREADY_DONE","gain":null,"streak":29}]},{"d":"2026-12-09","t":"23:02","dur":573,"acc":[{"n":"1","tail":"ZQMg","code":"CHECKIN_OK","gain":100,"streak":59},{"n":"2","tail":"cNlQ","code":"ALREADY_DONE","gain":null,"streak":28}]},{"d":"2026-12-09","t":"03:45","dur":543,"acc":[{"n":"1","tail":"mLcg","code":"REFRESH_FAIL","gain":null,"streak":null},{"n":"2","tail":"cNlQ","code":"CHECKIN_OK","gain":100,"streak":28}]},{"d":"2026-12-08","t":"03:45","dur":342,"acc":[{"n":"1","tail":"mLcg","code":"CHECKIN_OK","gain":100,"streak":58},{"n":"2","tail":"cNlQ","code":"CHECKIN_OK","gain":100,"streak":27}]},{"d":"2026-12-07","t":"03:45","dur":554,"acc":[{"n":"1","tail":"mLcg","code":"CHECKIN_OK","gain":100,"streak":57},{"n":"2","tail":"cNlQ","code":"CHECKIN_OK","gain":100,"streak":26}]},{"d":"2026-12-06","t":"03:45","dur":415,"acc":[{"n":"1","tail":"mLcg","code":"CHECKIN_OK","gain":100,"streak":56},{"n":"2","tail":"cNlQ","code":"CHECKIN_OK","gain":100,"streak":25}]},{"d":"2026-12-05","t":"03:45","dur":81,"acc":[{"n":"1","tail":"mLcg","code":"ALREADY_DONE","gain":null,"streak":55},{"n":"2","tail":"cNlQ","code":"ALREADY_DONE","gain":null,"streak":24}]}]}
+{
+  "updated": "2026-12-17 10:55",
+  "logs": [
+    {
+      "d": "2026-12-17",
+      "t": "03:45",
+      "dur": 342,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "ZQMg",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 66
+        },
+        {
+          "n": "2",
+          "tail": "AT3Q",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 35
+        }
+      ]
+    },
+    {
+      "d": "2026-12-16",
+      "t": "03:45",
+      "dur": 319,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "ZQMg",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 65
+        },
+        {
+          "n": "2",
+          "tail": "AT3Q",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 34
+        }
+      ]
+    },
+    {
+      "d": "2026-12-15",
+      "t": "03:45",
+      "dur": 403,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "ZQMg",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 64
+        },
+        {
+          "n": "2",
+          "tail": "AT3Q",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 33
+        }
+      ]
+    },
+    {
+      "d": "2026-12-14",
+      "t": "03:45",
+      "dur": 409,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "ZQMg",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 63
+        },
+        {
+          "n": "2",
+          "tail": "AT3Q",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 32
+        }
+      ]
+    },
+    {
+      "d": "2026-12-13",
+      "t": "03:45",
+      "dur": 417,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "ZQMg",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 62
+        },
+        {
+          "n": "2",
+          "tail": "AT3Q",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 31
+        }
+      ]
+    },
+    {
+      "d": "2026-12-12",
+      "t": "03:45",
+      "dur": 448,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "ZQMg",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 61
+        },
+        {
+          "n": "2",
+          "tail": "AT3Q",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 30
+        }
+      ]
+    },
+    {
+      "d": "2026-12-11",
+      "t": "23:14",
+      "dur": 91,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "ZQMg",
+          "code": "ALREADY_DONE",
+          "gain": null,
+          "streak": 61
+        },
+        {
+          "n": "2",
+          "tail": "AT3Q",
+          "code": "ALREADY_DONE",
+          "gain": null,
+          "streak": 30
+        }
+      ]
+    },
+    {
+      "d": "2026-12-11",
+      "t": "03:45",
+      "dur": 355,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "ZQMg",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 61
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 30
+        }
+      ]
+    },
+    {
+      "d": "2026-12-10",
+      "t": "18:55",
+      "dur": 300,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "ZQMg",
+          "code": "ALREADY_DONE",
+          "gain": null,
+          "streak": 60
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "ALREADY_DONE",
+          "gain": null,
+          "streak": 29
+        }
+      ]
+    },
+    {
+      "d": "2026-12-10",
+      "t": "03:45",
+      "dur": 192,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "ZQMg",
+          "code": "REFRESH_FAIL",
+          "gain": null,
+          "streak": null
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "ALREADY_DONE",
+          "gain": null,
+          "streak": 29
+        }
+      ]
+    },
+    {
+      "d": "2026-12-09",
+      "t": "23:02",
+      "dur": 573,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "ZQMg",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 59
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "ALREADY_DONE",
+          "gain": null,
+          "streak": 28
+        }
+      ]
+    },
+    {
+      "d": "2026-12-09",
+      "t": "03:45",
+      "dur": 543,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "mLcg",
+          "code": "REFRESH_FAIL",
+          "gain": null,
+          "streak": null
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 28
+        }
+      ]
+    },
+    {
+      "d": "2026-12-08",
+      "t": "03:45",
+      "dur": 342,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "mLcg",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 58
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 27
+        }
+      ]
+    },
+    {
+      "d": "2026-12-07",
+      "t": "03:45",
+      "dur": 554,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "mLcg",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 57
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 26
+        }
+      ]
+    },
+    {
+      "d": "2026-12-06",
+      "t": "03:45",
+      "dur": 415,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "mLcg",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 56
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 25
+        }
+      ]
+    },
+    {
+      "d": "2026-12-05",
+      "t": "03:45",
+      "dur": 81,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "mLcg",
+          "code": "ALREADY_DONE",
+          "gain": null,
+          "streak": 55
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "ALREADY_DONE",
+          "gain": null,
+          "streak": 24
+        }
+      ]
+    },
+    {
+      "d": "2026-12-05",
+      "t": "01:31",
+      "dur": 579,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "mLcg",
+          "code": "ALREADY_DONE",
+          "gain": null,
+          "streak": 55
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "ALREADY_DONE",
+          "gain": null,
+          "streak": 24
+        }
+      ]
+    },
+    {
+      "d": "2026-12-04",
+      "t": "22:02",
+      "dur": 230,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "mLcg",
+          "code": "ALREADY_DONE",
+          "gain": null,
+          "streak": 54
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "ALREADY_DONE",
+          "gain": null,
+          "streak": 23
+        }
+      ]
+    },
+    {
+      "d": "2026-12-04",
+      "t": "03:45",
+      "dur": 436,
+      "acc": [
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 23
+        }
+      ]
+    },
+    {
+      "d": "2026-12-03",
+      "t": "03:45",
+      "dur": 142,
+      "acc": [
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 22
+        }
+      ]
+    },
+    {
+      "d": "2026-12-02",
+      "t": "21:32",
+      "dur": 208,
+      "acc": [
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "ALREADY_DONE",
+          "gain": null,
+          "streak": 21
+        }
+      ]
+    },
+    {
+      "d": "2026-12-02",
+      "t": "03:45",
+      "dur": 159,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "3luw",
+          "code": "REFRESH_FAIL",
+          "gain": null,
+          "streak": null
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 21
+        }
+      ]
+    },
+    {
+      "d": "2026-12-01",
+      "t": "03:45",
+      "dur": 189,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "3luw",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 51
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 20
+        }
+      ]
+    },
+    {
+      "d": "2026-11-30",
+      "t": "03:45",
+      "dur": 346,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "3luw",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 50
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 19
+        }
+      ]
+    },
+    {
+      "d": "2026-11-29",
+      "t": "03:45",
+      "dur": 387,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "3luw",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 49
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 18
+        }
+      ]
+    },
+    {
+      "d": "2026-11-28",
+      "t": "03:45",
+      "dur": 229,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "3luw",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 48
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 17
+        }
+      ]
+    },
+    {
+      "d": "2026-11-27",
+      "t": "03:45",
+      "dur": 461,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "3luw",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 47
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 16
+        }
+      ]
+    },
+    {
+      "d": "2026-11-26",
+      "t": "03:45",
+      "dur": 287,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "3luw",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 46
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 15
+        }
+      ]
+    },
+    {
+      "d": "2026-11-25",
+      "t": "03:45",
+      "dur": 490,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "3luw",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 45
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 14
+        }
+      ]
+    },
+    {
+      "d": "2026-11-24",
+      "t": "03:45",
+      "dur": 449,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "3luw",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 44
+        },
+        {
+          "n": "2",
+          "tail": "cNlQ",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 13
+        }
+      ]
+    }
+  ]
+}
