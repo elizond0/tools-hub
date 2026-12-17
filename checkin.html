@@ -6,10 +6,10 @@
 <title>签到运行概览 · WorkBuddy 加油站</title>
 <style>
 /* ============ 设计说明 ============
-   demo v2：按真实日志重构。去掉连续天数趋势图，改为分账号关键数据
-   （连续签到天数 / 本次签到积分），保留按天折叠的最近运行明细用于失败排查。
-   只展示接口真实返回的字段：无累计积分、无成功率（接口不返回，派生值不准）。
-   数据源：NAS 青龙 cron#4 真实日志 14 天（账号只露尾 4 位，无凭据）。 */
+   demo v2：按真实日志重构。分账号卡片只留连续签到天数（唯一权威字段）
+   与最近执行时间，保留按天折叠的最近运行明细用于失败排查。
+   只展示接口真实返回的字段：无积分、无成功率（接口不返回或派生值不准）。
+   数据源：NAS 青龙 cron#4 真实日志，每天定时聚合（账号只露尾 4 位，无凭据）。 */
 :root{
   --accent:#c8102e; --accent-soft:#fdecef; --ok:#1a7f42; --ok-bg:#e9f6ee;
   --done:#1d5fbf; --done-bg:#e8f1fb; --warn:#8a6410; --warn-bg:#fff8e6;
@@ -46,9 +46,8 @@ h1{font-size:21px;margin:0 0 4px;letter-spacing:-.01em}
   padding:2px 8px;border-radius:20px}
 .st-bad{font-size:11px;color:var(--fail);background:var(--fail-bg);border:1px solid #f3c3c9;
   padding:2px 8px;border-radius:20px}
-.metrics{display:grid;grid-template-columns:repeat(2,1fr)}
-.metric{padding:16px 18px;border-right:1px solid var(--line2)}
-.metric:last-child{border-right:0}
+.metrics{display:grid;grid-template-columns:1fr}
+.metric{padding:16px 18px}
 .metric .k{font-size:11px;color:var(--muted);margin-bottom:3px}
 .metric .v{font-size:25px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
 .metric .v small{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:2px}
@@ -111,7 +110,7 @@ tbody tr:hover td{background:#fcfcfd}
   <div id="stamp" class="stamp">正在加载数据…</div>
   <div class="overview" id="overview"></div>
 
-  <h2 class="sec-h"><span class="bar"></span>分账号关键数据<span class="hint">仅展示接口真实返回的字段 · 连续签到天数 / 本次签到积分</span></h2>
+  <h2 class="sec-h"><span class="bar"></span>分账号关键数据<span class="hint">连续签到天数（接口 streak_days 权威口径）</span></h2>
   <div class="accounts" id="accounts"><div class="muted" style="grid-column:1/-1">正在加载数据…</div></div>
 
   <h2 class="sec-h"><span class="bar"></span>最近运行<span class="hint">按天折叠 · 失败记录标红，点日期展开</span></h2>
@@ -119,15 +118,14 @@ tbody tr:hover td{background:#fcfcfd}
 
   <div class="foot">
     本页面运行时读取 <code>data/checkin.json</code>（青龙定时聚合签到日志后写入），fetch 失败自动回退内联快照。<br>
-    数据取自 <code>/ql/data/log/scripts_checkin_v2/</code> 最近 14 份真实执行日志（覆盖 12-05～12-15 共 11 个日期，其中 12-09/10/11 各补跑一次）；账号仅显示尾 4 位（令牌轮换会改尾号，按账号序号归并，故历史尾号有变化）。<br>
-    口径（只展示接口真实返回的字段）：<b>连续天数</b>＝状态接口 <code>streak_days</code>（权威）；
-    <b>本次积分</b>＝签到/状态接口返回的 <code>credit</code>（单次值，最近一次成功签到 +100 分）。接口不返回「累计积分」字段，页面不展示累计值，避免按次数推算造成失真。<br>
+    数据取自 <code>/ql/data/log/scripts_checkin_v2/</code> 最近 30 份真实执行日志，由青龙每天定时聚合后写入；账号仅显示尾 4 位（令牌轮换会改尾号，按账号序号归并，故历史尾号有变化）。<br>
+    口径（只展示接口真实返回的字段）：<b>连续天数</b>＝状态接口 <code>streak_days</code>（权威）。接口不返回「累计积分」字段，页面不展示积分类派生值。<br>
     运行状态看<b>最近一次</b>执行：最近一次成功则显示「运行正常」，最近一次失败则显示失败次数。
     状态：本次签到成功＝CHECKIN_OK；今日已完成＝ALREADY_DONE（幂等跳过，不算失败）；
     凭证失效＝REFRESH_FAIL／NO_TOKEN；接口异常＝CHECKIN_FAIL／EXCEPTION；网络不可达＝NETWORK_FAIL。
   </div>
 </div>
-<footer class="page-foot"><span data-build>demo v2 · 2026-12-17 09:14</span></footer>
+<footer class="page-foot"><span data-build>demo v2 · 2026-12-17 14:16</span></footer>
 
 <script>
 // ===== 真实日志数据（NAS 青龙 cron#4，14 天；由 checkin_real.json 注入）=====
@@ -196,13 +194,11 @@ flat.forEach(r=>{
   a.streak=Math.max(a.streak,r.streak||0);
 });
 const listAccts=[...accts.values()].sort((x,y)=>x.n-y.n);
-const totalRun=listAccts.reduce((s,a)=>s+a.total,0);
-const dayCount=new Set(REAL_LOGS.map(g=>g.d)).size;
 const lastLog=REAL_LOGS[0];
 
-// 概览条
+// 概览条：只留账号数、最近执行（覆盖日期/账号签到随账号数与补跑漂移，意义低）
 const ov=document.getElementById('overview');
-[['账号数',listAccts.length+' 个'],['覆盖日期',dayCount+' 天'],['账号签到',totalRun+' 次'],
+[['账号数',listAccts.length+' 个'],
  ['最近执行',lastLog.d+' '+lastLog.t]].forEach(([k,v])=>{
   const d=el('div','ov');d.appendChild(document.createTextNode(k));
   const b=el('b',null,v);d.appendChild(b);ov.appendChild(d);
@@ -215,7 +211,6 @@ listAccts.forEach(a=>{
   const top=el('div','acct-top');
   const name=el('div','acct-name');
   name.appendChild(el('span','acct-idx','A'+a.n));
-  name.appendChild(document.createTextNode('账号 '+a.n));
   name.appendChild(el('span','tail','尾号 '+a.tail));
   top.appendChild(name);
   // 运行状态看最近一次：最近成功→运行正常；最近失败→连续失败次数
@@ -231,9 +226,8 @@ listAccts.forEach(a=>{
     val.appendChild(el('small',null,unit));d.appendChild(val);return d;
   };
   m.appendChild(mk('连续签到',a.streak,' 天'));
-  m.appendChild(mk('本次积分',a.lastCredit!=null?a.lastCredit:'—',' 分'));
   card.appendChild(m);
-  card.appendChild(el('div','acct-note',`最近执行 ${a.lastDate} ${a.lastTime} · 近 ${dayCount} 个执行日`));
+  card.appendChild(el('div','acct-note',`最近执行 ${a.lastDate} ${a.lastTime}`));
   box.appendChild(card);
 });
 
