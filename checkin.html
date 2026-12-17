@@ -112,7 +112,7 @@ tbody tr:hover td{background:#fcfcfd}
   <div class="overview" id="overview"></div>
 
   <h2 class="sec-h"><span class="bar"></span>分账号关键数据<span class="hint">仅展示接口真实返回的字段 · 连续签到天数 / 本次签到积分</span></h2>
-  <div class="accounts" id="accounts"></div>
+  <div class="accounts" id="accounts"><div class="muted" style="grid-column:1/-1">正在加载数据…</div></div>
 
   <h2 class="sec-h"><span class="bar"></span>最近运行<span class="hint">按天折叠 · 失败记录标红，点日期展开</span></h2>
   <div class="card"><div id="list"><div class="muted">加载中…</div></div></div>
@@ -294,9 +294,11 @@ async function loadData(){
   }
   const stamp = document.getElementById('stamp');
   if(stamp) stamp.textContent = DATA_UPDATED;
+  render();                 // 数据就绪后渲染一次（成功用远端/失败用兜底）
 }
-render();                 // 先用兜底数据出画面
-loadData().then(render);  // fetch 成功则覆盖重绘
+// 首屏只显示 stamp 的“正在加载数据…”，容器留空，不用旧数据打底，
+// 避免进入页面时先闪一帧过期数据再被远端覆盖。
+loadData();
 </script>
 </body>
 </html>
