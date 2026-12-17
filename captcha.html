@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>验证码工具 · 使用概览</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card2:#eef1f6; --line:#dfe4ec; --line-soft:#eaedf3;
+    --fg:#1f2736; --muted:#687182; --ok:#147a52; --ok-bg:#e8f5ef; --bad:#c83c44;
+    --warn:#a56a12; --warn-bg:#fbf2e2; --accent:#3659d6; --accent-soft:rgba(54,89,214,.10);
+    --font-display:ui-serif,"Noto Serif CJK SC","Songti SC","STSong",Georgia,serif;
+    --font-body:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --radius-sm:8px; --radius-md:12px; --radius-lg:18px;
+    --shadow:0 2px 12px rgba(28,36,51,.05); --shadow-hover:0 12px 28px rgba(54,89,214,.12);
+    --ease:cubic-bezier(.16,1,.3,1); --dur:320ms;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg)}
+  body{font:14px/1.65 var(--font-body);-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(48rem 30rem at 8% -12%,rgba(54,89,214,.10),transparent 62%),
+      radial-gradient(40rem 26rem at 96% 4%,rgba(20,122,82,.08),transparent 58%),
+      linear-gradient(rgba(28,36,51,.025) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(28,36,51,.025) 1px,transparent 1px);
+    background-size:auto,auto,28px 28px,28px 28px}
+  header,main,.site-footer{position:relative;z-index:1}
+  header{min-height:60px;display:flex;align-items:center;gap:14px;padding:0 18px;
+    border-bottom:1px solid var(--line);background:rgba(255,255,255,.9);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);position:sticky;top:0;z-index:10}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+  .brand-dots{display:grid;grid-template-columns:repeat(2,8px);grid-template-rows:repeat(2,8px);gap:3px}
+  .brand-dots i{display:block;border-radius:2px;background:var(--accent)}
+  .brand-dots i:nth-child(2){background:var(--ok)}
+  .brand-dots i:nth-child(3){background:var(--warn)}
+  .brand-dots i:nth-child(4){background:#9b59b6}
+  .brand-name{font-family:var(--font-display);font-weight:700;font-size:15px}
+  .crumb{color:var(--muted);font-size:13px}
+  .crumb b{color:var(--fg);font-weight:600}
+  .right{display:flex;align-items:center;gap:10px;white-space:nowrap;margin-left:auto}
+  .ext{font-size:12px;color:var(--muted);text-decoration:none;padding:8px 12px;display:inline-flex;
+    align-items:center;min-height:40px;border:1px solid var(--line);border-radius:var(--radius-sm);
+    background:var(--card);transition:border-color var(--dur),color var(--dur),background var(--dur)}
+  .ext:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  main{padding:34px 26px;max-width:960px;margin:0 auto}
+  h1,h2,h3{font-family:var(--font-display);font-weight:700}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.04em;
+    color:var(--accent);background:var(--accent-soft);border:1px solid rgba(54,89,214,.18);
+    border-radius:999px;padding:4px 11px;margin-bottom:12px}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  h1{font-size:clamp(26px,3.4vw,36px);line-height:1.16;margin:0 0 10px;letter-spacing:-.02em}
+  .lede{color:var(--muted);font-size:14px;max-width:660px;margin:0 0 22px;line-height:1.75}
+  .lede b{color:var(--fg)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 34px}
+  .stat{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:var(--radius-md);
+    padding:14px 16px;box-shadow:var(--shadow)}
+  .stat .v{font-family:var(--font-display);font-size:25px;font-weight:700;line-height:1.1;color:var(--accent)}
+  .stat .k{color:var(--muted);font-size:11.5px;margin-top:5px}
+  .group{margin:0 0 30px}
+  .group-head{display:flex;align-items:baseline;gap:10px;margin:0 0 13px;flex-wrap:wrap}
+  .group-head h2{font-size:17px;margin:0;letter-spacing:.01em}
+  .group-head .gdesc{color:var(--muted);font-size:12px}
+  .group-head .gcount{color:var(--muted);font-size:11px;font-family:var(--font-mono);
+    background:var(--card2);border:1px solid var(--line-soft);border-radius:999px;padding:1px 8px}
+  .group-head::before{content:"";width:3px;height:16px;border-radius:2px;background:var(--accent);
+    opacity:.85;flex:none;transform:translateY(1px)}
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .pcard{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:var(--radius-md);
+    padding:18px 20px;box-shadow:var(--shadow)}
+  .pcard.top{border-top:3px solid var(--accent)}
+  .pcard .ph{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+  .pico{width:34px;height:34px;border-radius:9px;flex:none;display:flex;align-items:center;
+    justify-content:center;font-family:var(--font-display);font-weight:700;font-size:14px;color:#fff}
+  .pico.a{background:linear-gradient(135deg,#3659d6,#5a76e6)}
+  .pico.b{background:linear-gradient(135deg,#147a52,#2fa06f)}
+  .pcard .pt{font-size:15px;font-weight:650}
+  .pcard .pd{color:var(--muted);font-size:12px;margin:0 0 12px 45px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-size:11.5px;color:var(--fg);background:var(--card2);border:1px solid var(--line-soft);
+    border-radius:7px;padding:4px 9px}
+  .chip b{color:var(--accent);font-family:var(--font-mono);font-weight:600;margin-right:5px}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:rgba(255,255,255,.94);
+    border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  th{color:var(--muted);font-weight:600;background:var(--card2);letter-spacing:.03em;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:rgba(54,89,214,.035)}
+  td .scene{font-weight:600;color:var(--fg)}
+  .num-badge{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;
+    font:11px var(--font-mono);color:var(--accent);background:var(--accent-soft);
+    border-radius:6px;margin-right:7px;vertical-align:middle}
+  code{font:11.5px var(--font-mono);color:#2b3a67;background:rgba(54,89,214,.07);
+    padding:2px 6px;border-radius:5px;white-space:nowrap}
+  .no-totp{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:12px}
+  .no-chip{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line);
+    border-radius:9px;padding:8px 13px;box-shadow:var(--shadow)}
+  .no-chip b{color:var(--fg);font-weight:600}
+  .note{background:rgba(255,255,255,.9);border-left:3px solid var(--accent);border-radius:var(--radius-sm);
+    padding:13px 15px;color:var(--muted);font-size:12px;line-height:1.8;box-shadow:var(--shadow)}
+  .note b{color:var(--fg)}
+  .steps{display:grid;gap:10px}
+  .step{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.94);
+    border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 15px;box-shadow:var(--shadow)}
+  .step .sn{width:22px;height:22px;flex:none;border-radius:6px;background:var(--ok-bg);color:var(--ok);
+    font:600 11px var(--font-mono);display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .step .sb{font-size:13px}
+  .step .sb b{color:var(--fg)}
+  .step .sb span{color:var(--muted)}
+  .site-footer{text-align:center;padding:24px 20px 40px;color:var(--muted);font-size:12px}
+  .site-footer [data-build]{font-family:var(--font-mono);letter-spacing:.02em}
+  @media (max-width:760px){
+    header{padding:0 14px;gap:9px}
+    .crumb{display:none}
+    .ext{padding:7px 10px;font-size:11.5px}
+    main{padding:26px 16px}
+    .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+    .stat .v{font-size:22px}
+    .cards{grid-template-columns:1fr}
+    .pcard .pd{margin-left:0}
+    /* 场景表 → 卡片式，每行带字段名 */
+    table,tbody,tr,td{display:block;width:auto}
+    thead{display:none}
+    tbody tr{border-bottom:1px solid var(--line-soft);padding:11px 2px}
+    tbody tr:last-child{border-bottom:0}
+    td{border:0;padding:3px 0;font-size:12.5px}
+    td::before{content:attr(data-k);display:inline-block;min-width:52px;color:var(--muted);font-size:11px}
+    td:first-child::before{min-width:52px}
+    code{white-space:normal;word-break:break-word}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><span class="brand-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name">拾趣</span></a>
+  <span class="crumb">/ <b>验证码工具</b></span>
+  <span class="right"><a class="ext" href="index.html">返回入口站</a></span>
+</header>
+<main>
+  <span class="eyebrow"><span class="dot"></span>共用公共模块 · TOTP</span>
+  <h1>验证码工具</h1>
+  <p class="lede">全家自建工具共用的 <b>TOTP 动态码验证模块</b>（RFC 6238）。一枚共用密钥、六位动态码、30 秒窗口，为需要写入操作的工具提供统一门禁。<b>一把密钥、四个场景、一个消费者。</b></p>
+
+  <div class="stats">
+    <div class="stat"><div class="v">4</div><div class="k">验证场景</div></div>
+    <div class="stat"><div class="v">2</div><div class="k">接入项目</div></div>
+    <div class="stat"><div class="v">1</div><div class="k">密钥消费者进程</div></div>
+    <div class="stat"><div class="v">6238</div><div class="k">RFC 标准</div></div>
+  </div>
+
+  <section class="group">
+    <div class="group-head"><h2>使用它的项目</h2><span class="gcount">2</span><span class="gdesc">按项目归并的场景</span></div>
+    <div class="cards">
+      <div class="pcard top">
+        <div class="ph"><span class="pico a">相</span><span class="pt">相册展示</span></div>
+        <p class="pd">三个入口共用一枚动态码票；换钥后需点「退出」清票复验。</p>
+        <div class="chips">
+          <span class="chip"><b>01</b>门禁换票</span>
+          <span class="chip"><b>02</b>后台登录</span>
+          <span class="chip"><b>03</b>保存并发布</span>
+        </div>
+      </div>
+      <div class="pcard top">
+        <div class="ph"><span class="pico b">买</span><span class="pt">什么值得买</span></div>
+        <p class="pd">词表提交现场输码换票、票不落地；关注词 / 屏蔽词合并页。</p>
+        <div class="chips">
+          <span class="chip"><b>04</b>词表提交</span>
+          <span class="chip">words.html</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="group-head"><h2>验证场景明细</h2><span class="gcount">4</span><span class="gdesc">全站实际消费点（2026-11-25 复核）</span></div>
+    <table>
+      <thead><tr><th>场景</th><th>入口</th><th>接口</th><th>认证要素</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-k="场景"><span class="num-badge">1</span><span class="scene">相册门禁换票</span></td>
+          <td data-k="入口">前台页门禁浮层</td>
+          <td data-k="接口"><code>POST /api/login</code></td>
+          <td data-k="认证">动态码 / 恢复码 / 管理员口令</td>
+        </tr>
+        <tr>
+          <td data-k="场景"><span class="num-badge">2</span><span class="scene">相册后台登录</span></td>
+          <td data-k="入口"><code>admin.html</code></td>
+          <td data-k="接口"><code>POST /api/auth</code></td>
+          <td data-k="认证">管理员口令 + 动态码</td>
+        </tr>
+        <tr>
+          <td data-k="场景"><span class="num-badge">3</span><span class="scene">保存并发布 / 改动日志</span></td>
+          <td data-k="入口">后台按钮、日志页</td>
+          <td data-k="接口"><code>POST /api/save</code> · <code>GET /api/log</code></td>
+          <td data-k="认证">票（动态码 / 管理员）或口令 + 码</td>
+        </tr>
+        <tr>
+          <td data-k="场景"><span class="num-badge">4</span><span class="scene">什么值得买词表提交</span></td>
+          <td data-k="入口">合并页 <code>words.html</code> 关注词 / 屏蔽词页签</td>
+          <td data-k="接口"><code>POST /api/login</code> → <code>POST /api/save-file</code></td>
+          <td data-k="认证">动态码 / 恢复码 / 管理员口令</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="group">
+    <div class="group-head"><h2>边界：不接 TOTP 的工具</h2><span class="gdesc">已查过，勿误改</span></div>
+    <div class="no-totp">
+      <span class="no-chip"><b>PDF 工具站</b> · 自有服务端，无口令层</span>
+      <span class="no-chip"><b>Buddy 签到</b> · 接口直签</span>
+      <span class="no-chip"><b>青龙定时任务</b> · 走 token / 账号</span>
+      <span class="no-chip"><b>工具入口站</b> · 纯静态页</span>
+    </div>
+    <div class="note">全站只有 <b>album-push.py</b> 一个进程读取密钥；三处代码副本（容器运行副本 / NAS 主副本 / 云盘）都不含密钥。换钥覆盖密钥文件即可，模块每次读盘、无需重启。</div>
+  </section>
+
+  <section class="group">
+    <div class="group-head"><h2>新工具接入</h2><span class="gdesc">三行代码，复用勿重写</span></div>
+    <div class="steps">
+      <div class="step"><span class="sn">1</span><div class="sb"><b>模块与主脚本同目录</b> <span>—— <code>import totp_auth</code> 只查 sys.path，放别处会让服务整个起不来。</span></div></div>
+      <div class="step"><span class="sn">2</span><div class="sb"><b>显式传 <code>TOTP_HOME</code></b> <span>—— 指向本工具自己的密钥目录，禁止依赖隐式默认（防跨工具串号）。</span></div></div>
+      <div class="step"><span class="sn">3</span><div class="sb"><b>用现成的 <code>check_totp()</code></b> <span>—— 复用经 RFC 官方向量验证的实现，不要凭记忆重写算法。</span></div></div>
+    </div>
+    <div class="note" style="margin-top:14px">完整接入手册（A0→A7）、密钥边界与轮换纪律，见验证码工具目录下的《部署必读》。本页只做使用概览，不含任何密钥或口令明文。</div>
+  </section>
+</main>
+<footer class="site-footer"><span data-build>验证码工具 · v1.0 · 2026-12-17 16:15</span></footer>
+</body>
+</html>
