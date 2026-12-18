@@ -1,6 +1,27 @@
 {
-  "updated": "2026-12-18 04:30",
+  "updated": "2026-12-19 04:30",
   "logs": [
+    {
+      "d": "2026-12-19",
+      "t": "03:45",
+      "dur": 321,
+      "acc": [
+        {
+          "n": "1",
+          "tail": "ZQMg",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 68
+        },
+        {
+          "n": "2",
+          "tail": "AT3Q",
+          "code": "CHECKIN_OK",
+          "gain": 100,
+          "streak": 37
+        }
+      ]
+    },
     {
       "d": "2026-12-18",
       "t": "03:45",
@@ -586,27 +607,6 @@
           "code": "CHECKIN_OK",
           "gain": 100,
           "streak": 15
-        }
-      ]
-    },
-    {
-      "d": "2026-11-25",
-      "t": "03:45",
-      "dur": 490,
-      "acc": [
-        {
-          "n": "1",
-          "tail": "3luw",
-          "code": "CHECKIN_OK",
-          "gain": 100,
-          "streak": 45
-        },
-        {
-          "n": "2",
-          "tail": "cNlQ",
-          "code": "CHECKIN_OK",
-          "gain": 100,
-          "streak": 14
         }
       ]
     }
