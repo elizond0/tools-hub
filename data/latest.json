@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-18 05:09",
-  "summary": "14/15",
+  "date": "2026-12-18 16:01",
+  "summary": "15/16",
   "results": [
     {
       "item": "相册展示-地址文件(base/nas.json)",
@@ -69,6 +69,11 @@
     },
     {
       "item": "液态战争-入口",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "item": "二维码工具-入口",
       "ok": true,
       "detail": "HTTP 200"
     },
