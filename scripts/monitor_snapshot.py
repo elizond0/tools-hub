@@ -3,7 +3,7 @@
 """
 工具入口站 · 监测快照自动刷新（青龙版，每 8 小时）
 =====================================================================
-公网只读探测 15 项（含相册带票取图 2 项 + 有趣网站链接有效性 1 项）+ 签到 NAS 端核对 1 项 → 生成 latest.json → PUT 到 GitHub。
+公网只读探测 16 项（含相册带票取图 2 项 + 有趣网站链接有效性 1 项 + 二维码工具入口 1 项）+ 签到 NAS 端核对 1 项 → 生成 latest.json → PUT 到 GitHub。
 
 设计原则（对齐云端 monitor.py 与《nas工具部署指引》§11）：
   1. 只读探测，不登录 NAS、不改服务、不碰隧道配置。
@@ -16,8 +16,8 @@
 环境变量（青龙「环境变量」里配置，脚本本身不含任何密钥）：
   GH_PAT_TOOLSHUB  GitHub PAT（需对 elizond0/tools-hub 有 push 权限）
 
-分母口径：固定 15 项 = 地址文件 2 + 隧道端点 4 + 相册媒体 2 + Pages 前端 6 + 有趣网站 1
-（相册媒体两项 2026-12-02 起、有趣网站一项 2026-12-11 起；原为 11 项）；
+分母口径：固定 16 项 = 地址文件 2 + 隧道端点 4 + 相册媒体 2 + Pages 前端 7 + 有趣网站 1
+（相册媒体两项 2026-12-02 起、有趣网站一项 2026-12-11 起、二维码工具入口一项 2026-12-17 起；原为 11 项）；
 签到 NAS 端当天执行则另记 1 项（说明列），
 不进 results 数组（保持入口站兼容），只在 stdout 日志体现。验证码工具永不纳入。
 
@@ -43,6 +43,7 @@ PAGES = {
     '哥俩好小游戏-入口': 'https://elizond0.github.io/gelianghao/',
     '回形针游戏-入口': 'https://elizond0.github.io/paperclip-max/',
     '液态战争-入口': 'https://elizond0.github.io/liquid-war/',
+    '二维码工具-入口': 'https://elizond0.github.io/qrcode-chat/',
 }
 # 有趣网站：入口站折叠区里的外链。逐个探测 HTTP 200，全部通过才算 ok。
 # 折叠区新增/删除卡片时，同步改这里（三份脚本 + 页面端四处对齐）。
@@ -226,7 +227,7 @@ def run():
         for name in ('PDF工具-隧道门禁(无key)', 'PDF工具-隧道预检(OPTIONS)'):
             results.append({'item': name, 'ok': False, 'detail': '地址文件失败，无法探测'})
 
-    # 四个 Pages 前端
+    # Pages 前端（遍历 PAGES，含二维码工具入口，共 7 项）
     for name, u in PAGES.items():
         try:
             st, b, hd = http(u, timeout=TIMEOUT)
