@@ -42,7 +42,7 @@ PAGES = {
     "液态战争-入口": "https://elizond0.github.io/liquid-war/",
     "二维码工具-入口": "https://elizond0.github.io/qrcode-chat/",
 }
-# 有趣网站：入口站折叠区里的外链。逐个探测 HTTP 200，全部通过才算 ok。
+# 有趣网站：入口站折叠区里的外链。逐个探测，HTTP 200 或 Cloudflare 挑战页(403·站点存活)均算 ok。
 # FUN_SITES 与入口站「有趣网站」折叠区卡片、青龙 monitor_snapshot.py 一一对应，
 # 新增/删除卡片时三处同步改（青龙 / 本文件 / 页面端 index.html）。
 FUN_SITES = {
@@ -71,6 +71,23 @@ def http(url, method="GET", headers=None, timeout=TIMEOUT):
     except Exception:
         return 0, b"", {}
 
+
+
+def is_cloudflare_challenge(st, body, headers):
+    """Cloudflare 挑战页判据：403 + 挑战特征 → 站点存活（非失效）。
+
+    外站（如 neal.fun）对数据中心/青龙出口 IP 返回 Cloudflare 挑战页，
+    说明站点在服务、只是拒绝自动化访问，不能当作链接失效。
+    特征二选一：body 含挑战页标记，或响应头含 cf-ray / server=cloudflare。
+    只对 403 生效，避免把 404/500/正常页误判为存活。"""
+    if st != 403:
+        return False
+    text = body.decode('utf-8', 'replace') if isinstance(body, (bytes, bytearray)) else str(body or '')
+    body_hit = any(m in text for m in ('Just a moment', 'cf-browser-verification',
+                                       'Attention Required!', 'Checking your browser'))
+    hl = {str(k).lower(): str(v).lower() for k, v in (headers or {}).items()}
+    head_hit = ('cf-ray' in hl) or ('cloudflare' in hl.get('server', ''))
+    return body_hit or head_hit
 
 def get_addr_file(tool):
     """与 monitor_snapshot.py 的 get_addr_file 同判据。"""
@@ -220,8 +237,13 @@ def run():
     for name, u in FUN_SITES.items():
         try:
             st, b, hd = http(u)
-            one_ok = st == 200
-            fun_parts.append("%s HTTP %d" % (name, st))
+            if st == 200:
+                one_ok, tag = True, "HTTP 200"
+            elif is_cloudflare_challenge(st, b, hd):
+                one_ok, tag = True, "HTTP 403（Cloudflare 挑战·站点存活）"
+            else:
+                one_ok, tag = False, "HTTP %d" % st
+            fun_parts.append("%s %s" % (name, tag))
         except Exception as e:
             one_ok = False
             fun_parts.append("%s %s" % (name, type(e).__name__))
