@@ -352,7 +352,7 @@
   </section>
   <div class="note"><b>说明：</b>本页是纯导航入口，点击工具直接跳转到原站点（新标签页），不做嵌入。各工具彼此独立，某个不可达不影响其他；上方「监测快照」显示的是<b>最新一次</b>探测结果（青龙定时 + 页面手动写入，取时间最近的那次），按真实 HTTP 状态判定（404/503 计为不可达）。完整历史见<a class="inline-link" href="monitor.html" target="_blank">监测服务日志</a>。</div>
 </main>
-<footer class="site-footer"><span data-build>v1.31 · 2026-12-18 11:00</span></footer>
+<footer class="site-footer"><span data-build>v1.32 · 2026-12-22 22:40</span></footer>
 <script>
 (function(){
   // v1.12：删除「实时 N/N 入口可达」——那组 fetch 只是在本页打开时把五个 Pages 入口
@@ -444,10 +444,12 @@
     '二维码工具-入口': 'https://elizond0.github.io/qrcode-chat/'
   };
   // 有趣网站折叠区里的外链，与青龙 monitor_snapshot.py / scripts/manual_probe.py 同源，
-  // 新增/删除卡片时三处同步改。两个外站均返回 ACAO:*，浏览器可直读状态。
+  // 新增/删除卡片时三处同步改。
+  // cfChallenge:true 表示该站对数据中心出口返回 Cloudflare 挑战页（无 ACAO 头，浏览器 fetch
+  // 拿不到响应），此时按「站点存活」处理；服务端用响应头/正文特征做精确判据兜底。
   var FUN_SITES = {
-    '江山时序': 'https://deanchen.me/jiangshan-map/?lang=zh',
-    'Sandboxels': 'https://neal.fun/sandboxels/'
+    '江山时序': {url: 'https://deanchen.me/jiangshan-map/?lang=zh'},
+    'Sandboxels': {url: 'https://neal.fun/sandboxels/', cfChallenge: true}
   };
   var TMO = 15000;
 
@@ -491,16 +493,23 @@
     {name:'有趣网站-链接有效性(' + Object.keys(FUN_SITES).length + ')', run:function(a){ return probeFunSites(a); }}
   ];
 
-  // 有趣网站：逐个探测 FUN_SITES，全部 200 才算 ok，detail 拼接每个站点状态。
+  // 有趣网站：逐个探测 FUN_SITES，HTTP 200 或 Cloudflare 挑战页（站点存活）算 ok。
+  // 服务端（青龙/manual）用响应头+正文特征精确识别挑战页；浏览器端因 CORS 读不到 403 响应，
+  // 改由 cfChallenge 标记 + fetch 失败来推断（只对该标记站点生效，服务端判据兜底）。
   function probeFunSites(ctx){
     var names = Object.keys(FUN_SITES), parts = [], ok = names.length > 0;
     return Promise.all(names.map(function(name){
+      var cfg = FUN_SITES[name];
       // 不加 '?t='：江山时序的 URL 已带 ?lang=zh，再拼 ?t= 会破坏查询串。
       // fetchT 自带 cache:'no-store'，已足够绕开缓存。
-      return fetchT(FUN_SITES[name]).then(function(r){
+      return fetchT(cfg.url).then(function(r){
         parts.push(name + ' HTTP ' + r.status);
         return r.status === 200;
       }).catch(function(e){
+        if (cfg.cfChallenge) {
+          parts.push(name + ' Cloudflare 保护·浏览器不可直读（站点存活，服务端判据兜底）');
+          return true;
+        }
         parts.push(name + ' ' + (e && e.name ? e.name : 'ERR'));
         return false;
       });
