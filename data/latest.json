@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-25 00:01",
-  "summary": "15/16",
+  "date": "2026-12-24 17:13",
+  "summary": "14/16",
   "results": [
     {
       "item": "相册展示-地址文件(base/nas.json)",
@@ -10,7 +10,7 @@
     {
       "item": "PDF工具-地址文件(base/nas.json)",
       "ok": true,
-      "detail": "地址=https://equilibrium-index-pendant-moral.trycloudflare.com"
+      "detail": "地址=https://respect-assign-drawings-similarly.trycloudflare.com"
     },
     {
       "item": "相册展示-隧道 /api/health",
@@ -34,13 +34,13 @@
     },
     {
       "item": "PDF工具-隧道门禁(无key)",
-      "ok": true,
-      "detail": "HTTP 403"
+      "ok": false,
+      "detail": "URLError: <urlopen error [Errno -2] Name or service not known>"
     },
     {
       "item": "PDF工具-隧道预检(OPTIONS)",
-      "ok": true,
-      "detail": "HTTP 204 ACAO=*"
+      "ok": false,
+      "detail": "URLError: <urlopen error [Errno -2] Name or service not known>"
     },
     {
       "item": "相册展示-前端",
@@ -79,8 +79,8 @@
     },
     {
       "item": "有趣网站-链接有效性(2)",
-      "ok": false,
-      "detail": "江山时序 HTTP 200；Sandboxels TimeoutError"
+      "ok": true,
+      "detail": "江山时序 HTTP 200；Sandboxels HTTP 403（Cloudflare 挑战·站点存活）"
     }
   ]
 }
