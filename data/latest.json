@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-24 17:13",
-  "summary": "14/16",
+  "date": "2026-12-24 22:47",
+  "summary": "16/16",
   "results": [
     {
       "item": "相册展示-地址文件(base/nas.json)",
@@ -10,7 +10,7 @@
     {
       "item": "PDF工具-地址文件(base/nas.json)",
       "ok": true,
-      "detail": "地址=https://respect-assign-drawings-similarly.trycloudflare.com"
+      "detail": "地址=https://employed-spatial-consensus-paradise.trycloudflare.com"
     },
     {
       "item": "相册展示-隧道 /api/health",
@@ -34,13 +34,13 @@
     },
     {
       "item": "PDF工具-隧道门禁(无key)",
-      "ok": false,
-      "detail": "URLError: <urlopen error [Errno -2] Name or service not known>"
+      "ok": true,
+      "detail": "HTTP 403"
     },
     {
       "item": "PDF工具-隧道预检(OPTIONS)",
-      "ok": false,
-      "detail": "URLError: <urlopen error [Errno -2] Name or service not known>"
+      "ok": true,
+      "detail": "HTTP 204 ACAO=*"
     },
     {
       "item": "相册展示-前端",
