@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-24 00:13",
-  "summary": "16/16",
+  "date": "2026-12-24 16:01",
+  "summary": "15/16",
   "results": [
     {
       "item": "相册展示-地址文件(base/nas.json)",
@@ -10,7 +10,7 @@
     {
       "item": "PDF工具-地址文件(base/nas.json)",
       "ok": true,
-      "detail": "地址=https://accommodation-contacting-alert-scanned.trycloudflare.com"
+      "detail": "地址=https://equilibrium-index-pendant-moral.trycloudflare.com"
     },
     {
       "item": "相册展示-隧道 /api/health",
@@ -79,8 +79,8 @@
     },
     {
       "item": "有趣网站-链接有效性(2)",
-      "ok": true,
-      "detail": "江山时序 HTTP 200；Sandboxels HTTP 403（Cloudflare 挑战·站点存活）"
+      "ok": false,
+      "detail": "江山时序 HTTP 200；Sandboxels URLError"
     }
   ]
 }
