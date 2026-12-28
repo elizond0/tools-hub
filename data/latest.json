@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-29 00:00",
+  "date": "2026-12-28 16:26",
   "summary": "14/16",
   "results": [
     {
@@ -35,12 +35,12 @@
     {
       "item": "PDF工具-隧道门禁(无key)",
       "ok": false,
-      "detail": "URLError: <urlopen error [Errno -2] Name does not resolve>"
+      "detail": "URLError: <urlopen error [Errno -2] Name or service not known>"
     },
     {
       "item": "PDF工具-隧道预检(OPTIONS)",
       "ok": false,
-      "detail": "URLError: <urlopen error [Errno -2] Name does not resolve>"
+      "detail": "URLError: <urlopen error [Errno -2] Name or service not known>"
     },
     {
       "item": "相册展示-前端",
