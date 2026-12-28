@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-28 16:00",
-  "summary": "16/16",
+  "date": "2026-12-29 00:00",
+  "summary": "14/16",
   "results": [
     {
       "item": "相册展示-地址文件(base/nas.json)",
@@ -10,7 +10,7 @@
     {
       "item": "PDF工具-地址文件(base/nas.json)",
       "ok": true,
-      "detail": "地址=https://employed-spatial-consensus-paradise.trycloudflare.com"
+      "detail": "地址=https://aye-bob-simultaneously-weight.trycloudflare.com"
     },
     {
       "item": "相册展示-隧道 /api/health",
@@ -34,13 +34,13 @@
     },
     {
       "item": "PDF工具-隧道门禁(无key)",
-      "ok": true,
-      "detail": "HTTP 403"
+      "ok": false,
+      "detail": "URLError: <urlopen error [Errno -2] Name does not resolve>"
     },
     {
       "item": "PDF工具-隧道预检(OPTIONS)",
-      "ok": true,
-      "detail": "HTTP 204 ACAO=*"
+      "ok": false,
+      "detail": "URLError: <urlopen error [Errno -2] Name does not resolve>"
     },
     {
       "item": "相册展示-前端",
